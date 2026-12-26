@@ -93,8 +93,8 @@ def test_the_actions_of_the_example(sign_in):
 def test_the_current_page_is_marked(client):
     html = client.get("/admin/book/list").text
     sidebar = html[html.index('id="sidebar"') : html.index("</aside>")]
-    assert re.findall(r'<a[^>]*aria-current="page"[^>]*href="([^"]*)"|href="([^"]*)"[^>]*aria-current="page"', sidebar)
-    assert sidebar.count('aria-current="page"') == 1
+    [link] = re.findall(r'<a[^>]*aria-current="page"[^>]*>', sidebar)
+    assert 'href="http://testserver/admin/book/list"' in link
 
 
 def test_options(sign_in):
@@ -109,10 +109,18 @@ def test_without_options_nothing_is_written_into_the_page(client):
     assert "<style>:root" not in client.get("/admin/").text
 
 
-def test_a_fixed_colour_scheme(sign_in):
-    html = sign_in(OatTheme(color_scheme="dark")).get("/admin/").text
-    assert 'data-forced-theme="dark"' in html
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_a_fixed_colour_scheme(sign_in, scheme):
+    html = sign_in(OatTheme(color_scheme=scheme)).get("/admin/").text
+    [root] = re.findall(r"<html[^>]*>", html)
+    assert f' data-forced-theme="{scheme}"' in root
     assert "data-theme-choice" not in html
+
+
+def test_each_user_chooses_the_colour_scheme(client):
+    html = client.get("/admin/").text
+    assert "data-forced-theme" not in html
+    assert re.findall(r'data-theme-choice="(\w+)"', html) == ["light", "dark", "auto"]
 
 
 @pytest.mark.parametrize(
