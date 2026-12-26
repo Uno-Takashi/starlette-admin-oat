@@ -107,6 +107,8 @@
       }
       &[data-sidebar-open] > aside[data-sidebar] {
         visibility: visible;
+        /* Visible at once: a hidden link cannot take the focus. */
+        transition: transform var(--transition);
       }
     }
   }
