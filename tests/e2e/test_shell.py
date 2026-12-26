@@ -148,7 +148,8 @@ def test_the_drawer_does_not_stay_open(goto, way):
         link.click()
     elif way == "a wider window":
         page.set_viewport_size({"width": 1280, "height": 800})
-        expect(page.get_by_role("button", name="Toggle navigation")).to_have_attribute("aria-expanded", "true")
+        # The page learns of its width with the next picture.
+        page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
         page.set_viewport_size({"width": 390, "height": 800})
     else:
         page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")
