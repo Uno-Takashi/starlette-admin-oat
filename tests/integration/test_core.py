@@ -29,14 +29,20 @@ def test_class_roles_are_core_vocabulary():
     assert OatClasses.classes.keys() - CoreClasses.classes.keys() == set()
 
 
-@pytest.mark.parametrize("template", ["base.html", "layout.html", "login.html", "error.html"])
+@pytest.mark.parametrize("template", ["layout.html", "login.html"])
 def test_no_block_of_core_is_lost(template):
     """Applications fill these blocks, and an update of core may add new ones."""
-    # What a template inherits is not lost: `base.html` extends the one of core, the others extend it.
+    # Both extend `base.html`, which extends the one of core.
     ours = blocks(THEME / template) | blocks(CORE / "base.html")
-    if '"@core/' in (THEME / template).read_text(encoding="utf-8"):
-        ours |= blocks(CORE / template)
     assert blocks(CORE / template) - ours == set()
+
+
+def test_all_other_templates_extend_the_one_of_core():
+    ours = {str(file.relative_to(THEME)): file.read_text(encoding="utf-8") for file in THEME.rglob("*.html")}
+    assert {name for name, text in ours.items() if "{% extends" in text and '"@core/' not in text} == {
+        "layout.html",
+        "login.html",
+    }
 
 
 def test_class_names_without_a_style():

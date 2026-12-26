@@ -72,7 +72,10 @@ def test_every_colour_and_token_is_described():
     [tokens] = re.findall(r"^The tokens are.*?dashes: (.*?)\.$", text("options.md"), re.MULTILINE | re.DOTALL)
     static = Path(starlette_admin_oat.__file__).parent / "static/starlette_admin_oat/css"
     css = "".join((static / name).read_text(encoding="utf-8") for name in ("vendor/oat.min.css", "tokens.css"))
-    assert not [token for token in re.findall(r"`([\w-]+)`", tokens) if f"--{token}:" not in css]
+    described = set(re.findall(r"`([\w-]+)`", tokens))
+    assert not [token for token in described if f"--{token}:" not in css]
+    options = OatTheme(accent="teal", base="slate").config.css
+    assert set(re.findall(r"--([\w-]+):", options)) - described == set()
 
 
 def test_every_stylesheet_is_described():

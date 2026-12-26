@@ -30,9 +30,10 @@ def test_every_token_without_a_fallback_is_defined():
 @pytest.mark.parametrize("name", SHARED)
 def test_no_colour_is_written_down(name):
     """Every colour comes from a token, so dark mode and the options reach everything. Only shade is black."""
-    colour = r"#[0-9a-f]{3,8}\b(?![^{]*\{)|\b(?:rgb|hsl|oklch)a?\((?!0 0 0 /|from var).*?\)"
-    colours = re.findall(colour, read(name), re.IGNORECASE)
-    assert colours == []
+    names = "black|white|gr[ae]y|silver|red|green|blue|navy|teal|yellow|orange|brown|purple|pink|gold|crimson"
+    functions = r"(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\((?!0 0 0 /|from var)[^)]*\)"
+    value = rf"[:\s,(](#[0-9a-f]{{3,8}}|(?:{names})|{functions})(?=[\s,);])(?=[^{{}}]*[;}}])"
+    assert re.findall(value, read(name), re.IGNORECASE) == []
 
 
 def test_the_order_of_the_layers():
