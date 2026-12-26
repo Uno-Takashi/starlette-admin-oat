@@ -1,6 +1,6 @@
 """Oat UI theme for starlette-admin."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .classes import OatClasses
 from .domain.errors import ThemeError
