@@ -11,6 +11,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - The files of the theme are in a folder of their own, `static/starlette_admin_oat/`. A `css/theme.css` in the
   `static_dir` of an application does not replace the theme's any more
 
+### Fixed
+
+- The menu for the colour scheme also works in browsers that refuse to store the choice. It then lasts until the next
+  page
+- The menu shows the colour scheme that was chosen in another window, and a page that the browser kept ("Back") is up
+  to date again
+- On a phone the menu closes with a click on a link, and takes the keyboard focus when it opens
+
 ## 0.1.1 (2026-12-26)
 
 - With reduced motion, the menu on phones appears at once. In Safari it could take up to a second

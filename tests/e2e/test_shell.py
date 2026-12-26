@@ -23,6 +23,54 @@ def test_colour_scheme_is_remembered(goto):
     expect(root).to_have_attribute("data-bs-theme", "dark")
 
 
+def test_a_colour_scheme_that_cannot_be_stored_lasts_on_the_page(goto):
+    page = goto()
+    page.emulate_media(color_scheme="light")
+    refuse = "() => { throw new DOMException('Refused', 'SecurityError'); }"
+    page.add_init_script(f"Storage.prototype.getItem = Storage.prototype.setItem = {refuse};")
+    page.reload()
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("button", name="Dark").click()
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
+    page.get_by_role("button", name="Colour scheme").click()
+    expect(page.get_by_role("button", name="Dark")).to_have_attribute("aria-pressed", "true")
+
+
+def test_a_colour_scheme_from_another_window(goto):
+    page = goto()
+    other = page.context.new_page()
+    other.goto(page.url)
+    other.get_by_role("button", name="Colour scheme").click()
+    other.get_by_role("button", name="Dark").click()
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
+    page.get_by_role("button", name="Colour scheme").click()
+    expect(page.get_by_role("button", name="Dark")).to_have_attribute("aria-pressed", "true")
+
+
+def test_a_page_that_the_browser_has_kept_is_up_to_date(goto):
+    """Browsers under test do not keep pages, so the test sends the event itself."""
+    page = goto()
+    page.get_by_role("button", name="Toggle navigation").click()
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("button", name="Dark").click()
+    stored = page.evaluate("JSON.stringify(localStorage)")
+    page.get_by_role("button", name="Toggle navigation").click()
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("button", name="Light").click()
+    link = page.locator("#sidebar a", has_text="Books")
+    expect(link).to_be_in_viewport()
+    page.evaluate(
+        """stored => {
+        Object.assign(localStorage, JSON.parse(stored));
+        dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    }""",
+        stored,
+    )
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
+    expect(link).to_be_hidden()
+    expect(page.get_by_role("button", name="Toggle navigation")).to_have_attribute("aria-expanded", "false")
+
+
 def test_the_page_is_dark_from_the_first_paint(goto):
     page = goto()
     page.emulate_media(color_scheme="dark")
@@ -75,6 +123,37 @@ def test_the_menu_appears_at_once_with_less_motion(goto):
         return getComputedStyle(link).visibility;
     }"""
     assert link.evaluate(opened) == "visible"
+
+
+def test_the_drawer_takes_the_focus(goto):
+    page = goto()
+    page.emulate_media(reduced_motion="no-preference")
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.reload()
+    page.get_by_role("button", name="Toggle navigation").click()
+    expect(page.locator("#sidebar :focus")).to_be_in_viewport()
+
+
+@pytest.mark.parametrize("way", ["a click on a link", "a wider window", "a page from the history"])
+def test_the_drawer_does_not_stay_open(goto, way):
+    page = goto()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.reload()
+    link = page.locator("#sidebar a", has_text="Books")
+    page.get_by_role("button", name="Toggle navigation").click()
+    expect(link).to_be_in_viewport()
+    if way == "a click on a link":
+        # As with a link to a file: the page stays.
+        page.evaluate("addEventListener('click', (event) => event.preventDefault())")
+        link.click()
+    elif way == "a wider window":
+        page.set_viewport_size({"width": 1280, "height": 800})
+        expect(page.get_by_role("button", name="Toggle navigation")).to_have_attribute("aria-expanded", "true")
+        page.set_viewport_size({"width": 390, "height": 800})
+    else:
+        page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")
+    expect(link).not_to_be_in_viewport()
+    expect(page.get_by_role("button", name="Toggle navigation")).to_have_attribute("aria-expanded", "false")
 
 
 def test_the_keyboard_can_skip_the_navigation(goto):
