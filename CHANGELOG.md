@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/starlette-admin-oat/blob/main/specs/001-oat-theme/contracts/public-api.md) promises.
 
+## Unreleased
+
+- With reduced motion, the menu on phones appears at once. In Safari it could take up to a second
+
 ## 0.1.0 (2026-12-26)
 
 The first version.
