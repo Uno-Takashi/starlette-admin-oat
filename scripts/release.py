@@ -6,25 +6,37 @@ changelog, and the notes for GitHub into `NOTES.md`. It prints the version.
 
 import argparse
 import re
-from datetime import UTC, datetime
+import time
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-NAME = "starlette-admin-oat"
 ROOT = Path(__file__).parents[1]
-PACKAGE = ROOT / "src/starlette_admin_oat/__init__.py"
 CHANGELOG = ROOT / "CHANGELOG.md"
+VERSION = re.compile(r'^__version__ = "(\d+)\.(\d+)\.(\d+)"$', re.MULTILINE)
 NOTES = """{entry}
 
 ```bash
 pip install {name}
 ```
 
-[Preview](https://{name}.u-not.app/) · [Documentation](https://github.com/Uno-Takashi/{name}/tree/v{version}/docs)
+[Preview]({Preview}) · [Documentation]({Source}/tree/v{version}/docs)
 """
 
 
-def next_version(current: str, bump: str) -> str:
-    major, minor, patch = (int(part) for part in current.split("."))
+def with_code(lines: Iterable[str]) -> Iterator[tuple[str, bool]]:
+    """Each line, and whether it belongs to a block of code."""
+    opened = ""
+    for line in lines:
+        fence = re.match(r"\s*(`{3,}|~{3,})", line)
+        yield line, bool(opened or fence)
+        if not opened:
+            opened = fence[1] if fence else ""
+        elif fence and fence[1].startswith(opened) and line.strip() == fence[1]:
+            opened = ""
+
+
+def next_version(current: Iterable[str], bump: str) -> str:
+    major, minor, patch = map(int, current)
     return {
         "major": f"{major + 1}.0.0",
         "minor": f"{major}.{minor + 1}.0",
@@ -32,29 +44,57 @@ def next_version(current: str, bump: str) -> str:
     }[bump]
 
 
-def unreleased(changelog: str) -> str:
-    entry = re.search(r"^## Unreleased\n(.*?)(?=^## |\Z)", changelog, re.MULTILINE | re.DOTALL)
-    if not entry or not entry[1].strip():
+def unreleased(lines: list[str], version: str) -> tuple[int, int]:
+    """Where the entry for the next version starts, with its heading, and where it ends."""
+    headings = [
+        index for index, (line, is_code) in enumerate(with_code(lines)) if line.startswith("## ") and not is_code
+    ]
+    titles = [lines[index][3:].strip() for index in headings]
+    if titles[:1] != ["Unreleased"] or titles.count("Unreleased") > 1:
+        raise SystemExit("CHANGELOG.md has no '## Unreleased' as its first version, or more than one.")
+    if any(title.partition(" ")[0] == version for title in titles[1:]):
+        raise SystemExit(f"CHANGELOG.md has {version} already.")
+    start, end = [*headings, len(lines)][:2]
+    if not re.sub(r"<!--.*?-->|^#.*?$", "", "\n".join(lines[start:end]), flags=re.DOTALL | re.MULTILINE).strip():
         raise SystemExit("CHANGELOG.md has no changes under '## Unreleased'.")
-    return entry[1].strip()
+    return start, end
 
 
-def unwrap(text: str) -> str:
+def unwrap(lines: list[str]) -> str:
     """One line for each paragraph and list item, because GitHub shows the line breaks of release notes."""
-    return re.sub(r"(?<=\S)\n *(?![\s#>|`-])", " ", text)
+    begins = re.compile(r"\s*([-*+] |\d+[.)] |#+ |[>|<]|$)")
+    result: list[str] = []
+    is_open = False
+    for line, is_code in with_code(lines):
+        if is_open and not is_code and not begins.match(line):
+            result[-1] += f" {line.strip()}"
+        else:
+            result.append(line)
+        is_open = not is_code and not re.match(r"\s*(#+ |[|<]|$)", line)
+    return "\n".join(result).strip()
+
+
+def project() -> dict[str, str]:
+    """The name and the addresses in `pyproject.toml`."""
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    return dict(re.findall(r'^(name|Preview|Source) = "(.+)"$', text, re.MULTILINE))
 
 
 def release(bump: str, notes: Path) -> str:
-    package = PACKAGE.read_text(encoding="utf-8")
-    changelog = CHANGELOG.read_text(encoding="utf-8")
-    current = re.search(r'__version__ = "(.+)"', package)[1]
-    version = next_version(current, bump)
-    entry = unreleased(changelog)
-    today = datetime.now(UTC).date()
+    [module] = ROOT.glob("src/*/__init__.py")
+    package = module.read_text(encoding="utf-8")
+    current = VERSION.search(package)
+    if not current:
+        raise SystemExit(f"{module.relative_to(ROOT)} has no version such as 1.2.3.")
+    version = next_version(current.groups(), bump)
+    lines = CHANGELOG.read_text(encoding="utf-8").split("\n")
+    start, end = unreleased(lines, version)
 
-    PACKAGE.write_text(package.replace(f'"{current}"', f'"{version}"'), encoding="utf-8")
-    CHANGELOG.write_text(changelog.replace("## Unreleased\n", f"## {version} ({today})\n", 1), encoding="utf-8")
-    notes.write_text(NOTES.format(entry=unwrap(entry), name=NAME, version=version), encoding="utf-8")
+    text = NOTES.format(entry=unwrap(lines[start + 1 : end]), version=version, **project())
+    lines[start] = f"## {version} ({time.strftime('%Y-%m-%d', time.gmtime())})"
+    module.write_text(VERSION.sub(f'__version__ = "{version}"', package), encoding="utf-8")
+    CHANGELOG.write_text("\n".join(lines), encoding="utf-8")
+    notes.write_text(text, encoding="utf-8")
     return version
 
 

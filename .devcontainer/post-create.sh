@@ -17,6 +17,9 @@ if gh auth status >/dev/null 2>&1; then
   gh auth setup-git || true
 fi
 
+# The mirrors of Ubuntu fail now and then.
+echo 'Acquire::Retries "10";' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+
 echo "==> fonts (screenshots)"
 sudo apt-get update -qq
 sudo apt-get install -y -qq fontconfig fonts-inter fonts-noto-cjk >/dev/null
