@@ -17,13 +17,13 @@ have a style. A test finds new ones.
 |---|---|---|
 | `vendor/oat.min.css` | Oat, unchanged | `theme`, `base`, `components`, `animations`, `utilities` |
 | `tokens.css` | Oat's tokens under the names of Tabler | `theme`, `base` |
-| `tabler-compat.css` | The class names of Tabler and Bootstrap that starlette-admin uses | `compat` |
+| `tabler-compat.css` | The class names of Tabler and Bootstrap that starlette-admin uses | `compat`, `compat-utilities` |
 | `theme.css` | The shell and the login page | `admin` |
 | `lucide.css` | The icons | `base` |
 | `widgets-compat.css` | Select2, flatpickr, the JSON viewer and editor, ApexCharts, TinyMCE | none |
 
-From weak to strong the layers are Oat's, `compat`, `admin`. The stylesheets of the widgets are in no layer, so the
-rules for them are in none either and come last.
+From weak to strong the layers are Oat's, `compat`, `compat-utilities`, `admin`. The utilities, such as `p-0`, win over a
+component. The stylesheets of the widgets are in no layer, so the rules for them are in none either and come last.
 
 ## For another theme
 
@@ -39,8 +39,11 @@ rules for them are in none either and come last.
 ```
 
 A theme on another library takes the two files as they are and writes its own map. Tests keep this up: no other
-variable may be read, every one that is read has to be in the map, and no colour is written down in the two files.
-They are not part of the public interface yet, so copy them at a version.
+variable may be read, every one that is read without a fallback has to be in the map, and no colour is written down in the
+two files. They are not part of the public interface yet, so copy them at a version.
+
+The same two files are in [starlette-admin-basecoat](https://github.com/Uno-Takashi/starlette-admin-basecoat) and
+[starlette-admin-beercss](https://github.com/Uno-Takashi/starlette-admin-beercss), so a change of one belongs into all of them.
 
 ## Why not a copy of every template
 

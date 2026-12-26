@@ -1,8 +1,9 @@
 /* The class names of Tabler 1.4 and Bootstrap 5 that stay literal in the templates of an admin, without Tabler's
    stylesheet. Tabler's scripts work with it: they only need `show`, `fade`, `collapsing` and the positions here.
 
-   A theme supplies the values: this file reads no token but Tabler's own `--tblr-*`. Everything is in the layer
-   `compat`, so that the stylesheet of a theme and of an application can change it. */
+   A theme supplies the values: this file reads no token but Tabler's own `--tblr-*`. Everything is in the layers
+   `compat` and `compat-utilities`, so that the stylesheet of a theme and of an application can change it. A theme can
+   put its own rules for the components between the two. */
 @layer compat {
   /* ---- Cards ---- */
   .card {
@@ -87,10 +88,6 @@
       opacity: 0.5;
       pointer-events: none;
     }
-    /* The gap is enough: templates also put a margin on the icon. */
-    > i {
-      margin-inline: 0;
-    }
   }
   .btn-primary {
     --_fill: var(--tblr-primary);
@@ -161,10 +158,19 @@
     border: 0;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 1.125rem no-repeat;
     opacity: 0.6;
+    /* The picture is a background, which paper and forced colours leave out. */
+    print-color-adjust: exact;
 
     &:hover {
       background: currentColor;
       opacity: 1;
+    }
+    @media (forced-colors: active) {
+      &,
+      &:hover {
+        background: ButtonText;
+        forced-color-adjust: none;
+      }
     }
   }
 
@@ -185,7 +191,8 @@
 
     &:focus {
       border-color: var(--tblr-focus-border-color);
-      outline: 0;
+      /* Forced colours show this line, and no shadow. */
+      outline: 2px solid transparent;
       box-shadow: 0 0 0 3px var(--tblr-focus-ring-color);
     }
     &::placeholder {
@@ -315,6 +322,19 @@
       }
       &:dir(rtl)::after {
         translate: -1rem;
+      }
+    }
+  }
+  /* Forced colours leave out the backgrounds that tell on from off. The browser's own box wins over that of any theme. */
+  @media (forced-colors: active) {
+    .form-check-input {
+      appearance: auto !important;
+      inline-size: 1.125rem !important;
+      block-size: 1.125rem !important;
+
+      &::before,
+      &::after {
+        display: none !important;
       }
     }
   }
@@ -488,6 +508,10 @@
   .text-bg-danger {
     background-color: var(--tblr-danger);
   }
+  /* Paper leaves out a background, and with it what a light text or a checkbox needs to be seen. */
+  :is(.btn, .badge, .avatar, .form-check-input) {
+    print-color-adjust: exact;
+  }
 
   /* ---- Parts that Tabler's scripts open ---- */
   .fade {
@@ -516,6 +540,12 @@
     background: currentColor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
     opacity: 0.6;
+    print-color-adjust: exact;
+
+    @media (forced-colors: active) {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
   }
   .dropdown-menu {
     position: absolute;
@@ -554,9 +584,6 @@
     &:is(:hover, :focus-visible, .active) {
       color: var(--tblr-body-color);
       background-color: var(--tblr-active-bg);
-    }
-    > :is(i, input) {
-      margin: 0;
     }
   }
   .dropdown-divider {
@@ -918,7 +945,7 @@
   .row:is(.row-cards, [class*=" g-"]) {
     row-gap: var(--_g);
   }
-  .row-deck > * {
+  .row-deck > :is(.col, [class*="col-"]) {
     display: flex;
     align-items: stretch;
 
@@ -937,7 +964,17 @@
   .g-4 { --_g: 1.5rem; }
   .g-5 { --_g: 3rem; }
 
-  /* ---- Utilities. No `!important`: they come last, and what needs to win over them is more specific ---- */
+}
+
+/* ---- Utilities. No `!important`: they come last, and what needs to win over them is more specific ---- */
+@layer compat-utilities {
+  /* The gap is enough: templates also put a margin on the icon. */
+  .btn > i {
+    margin-inline: 0;
+  }
+  .dropdown-item > :is(i, input) {
+    margin: 0;
+  }
   .d-block { display: block; }
   .d-inline-block { display: inline-block; }
   .d-flex { display: flex; }
@@ -1021,7 +1058,10 @@
     .d-print-none { display: none !important; }
   }
 
-  /* Spans that `Breakpoints` of a widget can ask for */
+}
+
+/* ---- Columns with a width of their own from a width of the window on ---- */
+@layer compat {
   .col-1 { --_n: 1; } .col-2 { --_n: 2; } .col-3 { --_n: 3; } .col-4 { --_n: 4; }
   .col-5 { --_n: 5; } .col-6 { --_n: 6; } .col-7 { --_n: 7; } .col-8 { --_n: 8; }
   .col-9 { --_n: 9; } .col-10 { --_n: 10; } .col-11 { --_n: 11; } .col-12 { --_n: 12; }
