@@ -57,8 +57,11 @@ def is_missing(answer: Response) -> bool:
 
 
 @pytest.fixture
-def watched(browser: Browser):
-    """A new page. Every error on it fails the test, and every file that does not load."""
+def watched(browser: Browser, server: str):
+    """A new page. Every error on it fails the test, and every file that does not load.
+
+    It asks for the server so that the server stops after it: the last page of a test may still load.
+    """
     context = browser.new_context(viewport={"width": 1280, "height": 800}, locale="en", reduced_motion="reduce")
     page = context.new_page()
     problems: list[str] = []
@@ -69,7 +72,6 @@ def watched(browser: Browser):
     # The first page of a fresh Firefox takes 3 seconds, 10 with four of them, and more on a busy computer.
     page.set_default_navigation_timeout(3 * PATIENCE)
     yield page
-    # Closing a page that still loads leaves its scripts without the files they need.
     page.wait_for_load_state()
     context.close()
     assert problems == []
