@@ -46,9 +46,6 @@ Changelog = "https://github.com/Uno-Takashi/starlette-admin-oat/blob/main/CHANGE
 Source = "https://github.com/Uno-Takashi/starlette-admin-oat"
 Issues = "https://github.com/Uno-Takashi/starlette-admin-oat/issues"
 
-[project.entry-points."starlette_admin.themes"]
-oat = "starlette_admin_oat:OatTheme"
-
 [dependency-groups]
 test = [
     # For Starlette's test client. Older releases know only the first one.

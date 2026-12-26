@@ -10,8 +10,6 @@ Anything not listed here is internal and may change.
 
 `OatTheme` options: `accent`, `base`, `radius`, `tokens`, `color_scheme`.
 
-The entry point `oat` in the group `starlette_admin.themes` is `OatTheme`.
-
 ## Templates
 
 The names of the blocks are those of starlette-admin. A template of an application can extend `@theme/layout.html`,

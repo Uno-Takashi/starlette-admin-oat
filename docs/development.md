@@ -42,13 +42,14 @@ searching in a list need a server. CI keeps the same folder as the artifact `pre
 | `uv run pytest` | Everything, in parallel with pytest-xdist |
 | `uv run pytest -n0 -k name` | One test, without parallel processes, for debugging |
 | `uv run pytest -m "not e2e"` | Without the browser |
-| `uv run nox` | Every supported Python, the lowest versions and the wheel, against the built package |
+| `uv run nox` | Every supported Python, the lowest versions, the wheel and the source archive |
 | `uv run nox -s tests-3.14` | One Python |
 | `uv run nox -s lowest` | The lowest versions that `pyproject.toml` allows |
 | `uv run nox -s coverage` | One coverage report from all versions that `nox` has run, in `build/coverage` |
 | `E2E_BROWSER=firefox uv run pytest tests/e2e -n 4` | The browser tests in another browser: `firefox` or `webkit`, the engine of Safari |
 | `uv run nox -s e2e` | The browser tests in Chromium, Firefox and WebKit |
 | `uv run nox -s package` | The wheel with nothing but starlette-admin |
+| `uv run nox -s sdist` | The tests in the unpacked source archive |
 | `uv run ruff check . && uv run ruff format --check .` | Style |
 
 CI fails when the tests reach less than 95 % of the lines and branches. The browser tests do not count. The
@@ -111,9 +112,8 @@ Specifications are kept in `specs/` ([Spec Kit](https://github.com/github/spec-k
 [constitution](../.specify/memory/constitution.md). Every change is a small pull request with an entry under
 `## Unreleased` in `CHANGELOG.md`. A new option needs a test and a line in these documents.
 
-Two skills for Claude Code hold the steps of regular work: [`/maintenance`](../.claude/skills/maintenance/SKILL.md) updates
-the dependencies, the actions and the assets, and [`/release`](../.claude/skills/release/SKILL.md) publishes a version. Both
-ask before anything is published.
+Two skills for Claude Code hold the steps of regular work: `/maintenance` updates the dependencies, the actions and the
+assets, and `/release` publishes a version. Both ask before anything is published.
 
 If a change alters the look, screenshots belong to it as an artifact. The script takes the states of the browser tests:
 
