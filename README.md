@@ -1,6 +1,7 @@
 # starlette-admin-oat
 
 [![CI](https://github.com/Uno-Takashi/starlette-admin-oat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/starlette-admin-oat/actions/workflows/ci.yml?query=branch%3Amain)
+[![PyPI](https://img.shields.io/pypi/v/starlette-admin-oat)](https://pypi.org/project/starlette-admin-oat/)
 [![Coverage](https://img.shields.io/endpoint?url=https://starlette-admin-oat.u-not.app/coverage/badge.json)](https://starlette-admin-oat.u-not.app/coverage/)
 
 A theme for [starlette-admin](https://github.com/jowilf/starlette-admin), the admin of Starlette and FastAPI
@@ -24,10 +25,8 @@ and dark. Saving and running actions need a server, so they do nothing there.
 
 ## Installation
 
-**Not released yet.** Install it from this repository:
-
 ```bash
-pip install git+https://github.com/Uno-Takashi/starlette-admin-oat
+pip install starlette-admin-oat
 ```
 
 Give the theme to the admin:
