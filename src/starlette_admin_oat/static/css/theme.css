@@ -86,6 +86,14 @@
   html:not([data-ready]) :is([data-sidebar-layout], [data-sidebar]) {
     transition: none !important;
   }
+  /* Oat gives every element a very short transition here. In Safari one of them can hang, and the menu stays hidden. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-property: none !important;
+    }
+  }
   @media (width <= 768px) {
     [data-sidebar-layout] {
       grid-template-columns: minmax(0, 1fr) !important;
