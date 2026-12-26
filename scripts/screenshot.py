@@ -126,6 +126,7 @@ def wrong_password(page: Page) -> None:
     page.fill("#username", "admin")
     page.fill("#password", "wrong")
     page.click("form [type=submit]")
+    page.wait_for_selector(".alert, .invalid-feedback")
 
 
 def click(selector: str) -> Callable[[Page], None]:
