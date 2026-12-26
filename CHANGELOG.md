@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/starlette-admin-oat/blob/main/specs/001-oat-theme/contracts/public-api.md) promises.
 
+## Unreleased
+
+### Changed
+
+- The files of the theme are in a folder of their own, `static/starlette_admin_oat/`. A `css/theme.css` in the
+  `static_dir` of an application does not replace the theme's any more
+
 ## 0.1.1 (2026-12-26)
 
 - With reduced motion, the menu on phones appears at once. In Safari it could take up to a second

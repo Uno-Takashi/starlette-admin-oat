@@ -8,7 +8,7 @@ import starlette_admin_oat
 from starlette_admin_oat.icons import LUCIDE
 
 ROOT = Path(__file__).parents[2]
-STATIC = Path(starlette_admin_oat.__file__).parent / "static"
+STATIC = Path(starlette_admin_oat.__file__).parent / "static/starlette_admin_oat"
 
 
 def read(name: str) -> str:

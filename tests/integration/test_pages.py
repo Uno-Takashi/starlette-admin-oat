@@ -3,6 +3,9 @@
 import re
 
 import pytest
+from starlette.applications import Starlette
+from starlette.testclient import TestClient
+from starlette_admin import BaseAdmin
 
 from starlette_admin_oat import OatTheme, ThemeError, __version__
 
@@ -39,14 +42,26 @@ def test_the_files_of_a_page(client, path):
     assert not [file for file in files if client.get(file).status_code != 200]
     names = [file.partition("/static/")[2].partition("?")[0] for file in files]
     # The order of the links is the order of the cascade layers.
-    ours = ["css/vendor/oat.min.css", "css/tokens.css", "css/tabler-compat.css", "css/theme.css", "css/lucide.css"]
-    ours.append("css/widgets-compat.css")
-    assert [name for name in names if name in ours] == ours
+    ours = ["vendor/oat.min", "tokens", "tabler-compat", "theme", "lucide", "widgets-compat"]
+    links = re.findall(r"/static/starlette_admin_oat/css/(.+?)\.css\?v=(.+?)\"", html)
+    assert links == [(name, __version__) for name in ours]
     # Tabler's script stays, its stylesheets and the font of core do not.
     assert "js/vendor/tabler.min.js" in names
     assert not [name for name in names if name.startswith("css/vendor/tabler")]
     assert "rsms.me" not in html
-    assert f"css/theme.css?v={__version__}" in html
+
+
+def test_a_file_of_the_application_does_not_replace_one_of_the_theme(tmp_path):
+    for name in ["css/theme.css", "css/tokens.css", "js/shell.js"]:
+        file = tmp_path / name
+        file.parent.mkdir(exist_ok=True)
+        file.write_text("of the application")
+    app = Starlette()
+    BaseAdmin(theme=OatTheme(), static_dir=str(tmp_path), secret_key="secret").mount_to(app)
+    client = TestClient(app)
+    files = re.findall(r'(?:href|src)="http://testserver(/admin/static/[^"]+)"', client.get("/admin/").text)
+    assert files
+    assert not [file for file in files if client.get(file).text == "of the application"]
 
 
 def test_a_page_that_does_not_exist(client):

@@ -86,7 +86,7 @@ async def check_pages() -> int:
     for file in files:
         assert (await get(app, file))[0] == 200, f"{file} does not exist"
     for name in FILES:
-        assert any(f"/static/{name}" in file for file in files), f"No page uses {name}"
+        assert any(f"/static/starlette_admin_oat/{name}?" in file for file in files), f"No page uses {name}"
     return len(files)
 
 

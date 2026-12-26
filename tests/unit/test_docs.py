@@ -70,13 +70,13 @@ def test_every_colour_and_token_is_described():
     assert set(re.findall(r"`(\w+)`", colours)) == PALETTES.keys()
     assert f"The {len(PALETTES)} colours" in (ROOT / "README.md").read_text(encoding="utf-8")
     [tokens] = re.findall(r"^The tokens are.*?dashes: (.*?)\.$", text("options.md"), re.MULTILINE | re.DOTALL)
-    static = Path(starlette_admin_oat.__file__).parent / "static/css"
+    static = Path(starlette_admin_oat.__file__).parent / "static/starlette_admin_oat/css"
     css = "".join((static / name).read_text(encoding="utf-8") for name in ("vendor/oat.min.css", "tokens.css"))
     assert not [token for token in re.findall(r"`([\w-]+)`", tokens) if f"--{token}:" not in css]
 
 
 def test_every_stylesheet_is_described():
-    static = Path(starlette_admin_oat.__file__).parent / "static/css"
+    static = Path(starlette_admin_oat.__file__).parent / "static/starlette_admin_oat/css"
     for file in static.rglob("*.css"):
         assert f"`{file.relative_to(static).as_posix()}`" in text("stylesheets.md"), file
 

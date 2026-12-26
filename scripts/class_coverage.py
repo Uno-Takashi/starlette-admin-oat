@@ -53,7 +53,7 @@ def literal_classes() -> set[str]:
 
 
 def styled_classes() -> set[str]:
-    files = [*(THEME / "static/css").rglob("*.css"), *(CORE / "static/css").glob("*.css")]
+    files = [*(THEME / "static").rglob("*.css"), *(CORE / "static/css").glob("*.css")]
     names = set()
     for file in files:
         names.update(re.findall(r"\.(-?[a-zA-Z_][\w-]*)", file.read_text(encoding="utf-8")))
