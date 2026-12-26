@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - The menu shows the colour scheme that was chosen in another window, and a page that the browser kept ("Back") is up
   to date again
 - On a phone the menu closes with a click on a link, and takes the keyboard focus when it opens
+- A page on paper has no empty column for the menu, and a page with the dark scheme prints dark text on white
+- Icons, switches, badges and filled buttons are printed, and icons, checkboxes and switches can be seen in the
+  contrast themes of a system ("forced colours")
 
 ## 0.1.1 (2026-12-26)
 

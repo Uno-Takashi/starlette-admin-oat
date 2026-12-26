@@ -29,7 +29,7 @@
     display: none;
   }
 
-  /* ---- Page: Oat scrolls the main area, here the page scrolls, so that it prints whole ---- */
+  /* ---- Page: Oat scrolls the main area, here the page scrolls ---- */
   [data-sidebar-layout] {
     block-size: auto;
     min-block-size: 100dvh;
@@ -315,6 +315,21 @@
       &[aria-pressed="true"] > :first-child {
         display: none;
       }
+    }
+  }
+
+  @media print {
+    :root {
+      color-scheme: light;
+    }
+    /* The menu is not on paper, so it needs no column. */
+    [data-sidebar-layout] {
+      display: block;
+    }
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
     }
   }
 }
