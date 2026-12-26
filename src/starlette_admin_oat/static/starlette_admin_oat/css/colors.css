@@ -1,0 +1,80 @@
+/* The colours that starlette-admin's documentation names for widgets and actions, beyond those of its own pages. */
+@layer compat {
+  :is(.btn-info, .btn-warning) {
+    --_text: var(--tblr-bg-surface);
+    --_line: transparent;
+    --_hover: color-mix(in srgb, var(--_fill), var(--tblr-body-color) 15%);
+  }
+  .btn-info {
+    --_fill: var(--tblr-info);
+  }
+  .btn-warning {
+    --_fill: var(--tblr-warning);
+  }
+  :is(.btn-outline-secondary, .btn-outline-success, .btn-outline-info, .btn-outline-warning) {
+    --_line: var(--_text);
+    --_hover: color-mix(in srgb, var(--_text) 10%, transparent);
+  }
+  .btn-outline-secondary {
+    --_text: var(--tblr-secondary);
+  }
+  .btn-outline-success {
+    --_text: var(--tblr-success);
+  }
+  .btn-outline-info {
+    --_text: var(--tblr-info);
+  }
+  .btn-outline-warning {
+    --_text: var(--tblr-warning);
+  }
+
+  /* ---- The small chart of a `StatWidget`. Its script can only make `rgb()` paler, and keeps the colour of the moment
+     that the page is loaded ---- */
+  .stat-chart:not([data-options*='"colors"'], [data-options*='"fill"']) {
+    --_color: var(--tblr-primary);
+
+    &[data-color="secondary"] { --_color: var(--tblr-secondary); }
+    &[data-color="success"] { --_color: var(--tblr-success); }
+    &[data-color="info"] { --_color: var(--tblr-info); }
+    &[data-color="warning"] { --_color: var(--tblr-warning); }
+    &[data-color="danger"] { --_color: var(--tblr-danger); }
+    &[data-color="blue"] { --_color: var(--tblr-blue); }
+    &[data-color="azure"] { --_color: var(--tblr-azure); }
+    &[data-color="indigo"] { --_color: var(--tblr-indigo); }
+    &[data-color="purple"] { --_color: var(--tblr-purple); }
+    &[data-color="pink"] { --_color: var(--tblr-pink); }
+    &[data-color="red"] { --_color: var(--tblr-red); }
+    &[data-color="orange"] { --_color: var(--tblr-orange); }
+    &[data-color="yellow"] { --_color: var(--tblr-yellow); }
+    &[data-color="lime"] { --_color: var(--tblr-lime); }
+    &[data-color="green"] { --_color: var(--tblr-green); }
+    &[data-color="teal"] { --_color: var(--tblr-teal); }
+    &[data-color="cyan"] { --_color: var(--tblr-cyan); }
+
+    path[fill]:not([fill="none"], .apexcharts-marker) {
+      fill: color-mix(in srgb, var(--_color) 16%, transparent);
+    }
+    path[stroke]:not([stroke="none"], .apexcharts-marker) {
+      stroke: var(--_color);
+    }
+    .apexcharts-marker {
+      fill: var(--_color);
+    }
+  }
+}
+
+@layer compat-utilities {
+  .text-secondary { color: var(--tblr-secondary); }
+  .text-blue { color: var(--tblr-blue); }
+  .text-azure { color: var(--tblr-azure); }
+  .text-indigo { color: var(--tblr-indigo); }
+  .text-purple { color: var(--tblr-purple); }
+  .text-pink { color: var(--tblr-pink); }
+  .text-red { color: var(--tblr-red); }
+  .text-orange { color: var(--tblr-orange); }
+  .text-yellow { color: var(--tblr-yellow); }
+  .text-lime { color: var(--tblr-lime); }
+  .text-green { color: var(--tblr-green); }
+  .text-teal { color: var(--tblr-teal); }
+  .text-cyan { color: var(--tblr-cyan); }
+}

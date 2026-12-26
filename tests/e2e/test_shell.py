@@ -164,6 +164,11 @@ def test_the_keyboard_can_skip_the_navigation(goto):
         # Safari only reaches links with the keyboard when the user has turned that on.
         page.locator(".skip-link").focus()
     expect(page.locator(".skip-link")).to_be_in_viewport()
+    on_top = """link => {
+        const { x, y } = link.getBoundingClientRect();
+        return document.elementFromPoint(x + 5, y + 5) === link;
+    }"""
+    assert page.locator(".skip-link").evaluate(on_top)
     page.keyboard.press("Enter")
     expect(page.locator("#content")).to_be_focused()
 
@@ -209,3 +214,12 @@ def test_the_text_of_an_editor_has_the_colours_of_the_page(goto, scheme):
         const { color } = getComputedStyle(area.querySelector('iframe').contentDocument.body);
         return color === getComputedStyle(area).color;
     }""")
+
+
+def test_the_footer_of_a_page_is_below_the_content(goto):
+    page = goto("widgets")
+    # The place of the block `page_footer`
+    page.locator("main").evaluate("main => main.insertAdjacentHTML('afterend', '<footer>Footer</footer>')")
+    footer, content = page.locator("footer").last.bounding_box(), page.locator("main").bounding_box()
+    assert (footer["x"], footer["width"]) == (content["x"], content["width"])
+    assert footer["y"] >= content["y"] + content["height"]

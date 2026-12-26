@@ -42,7 +42,7 @@ def test_the_files_of_a_page(client, path):
     assert not [file for file in files if client.get(file).status_code != 200]
     names = [file.partition("/static/")[2].partition("?")[0] for file in files]
     # The order of the links is the order of the cascade layers.
-    ours = ["vendor/oat.min", "tokens", "tabler-compat", "theme", "lucide", "widgets-compat"]
+    ours = ["vendor/oat.min", "tokens", "tabler-compat", "colors", "theme", "lucide", "widgets-compat"]
     links = re.findall(r"/static/starlette_admin_oat/css/(.+?)\.css\?v=(.+?)\"", html)
     assert links == [(name, __version__) for name in ours]
     # Tabler's script stays, its stylesheets and the font of core do not.

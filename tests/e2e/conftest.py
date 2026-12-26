@@ -79,15 +79,43 @@ def watched(browser: Browser, server: str):
 
 @pytest.fixture
 def goto(watched: Page, server: str) -> Callable[..., Page]:
-    """`goto("book/list")` opens a page of the admin as the user "admin"."""
+    """`goto("book/list")` opens a page of the admin as the user "admin", `goto("book/list", "dark")` in this scheme."""
     watched.goto(f"{server}/admin/login")
     watched.fill("#username", "admin")
     watched.fill("#password", "admin")
     watched.click("form [type=submit]")
     watched.wait_for_url(f"{server}/admin/")
 
-    def goto(path: str = "") -> Page:
+    def goto(path: str = "", scheme: str | None = None) -> Page:
+        if scheme:
+            watched.emulate_media(color_scheme=scheme)
         watched.goto(f"{server}/admin/{path}")
         return watched
 
     return goto
+
+
+# How well the text of an element can be read on everything that is behind it, as WCAG computes it
+CONTRAST = """(element, part) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const paint = (color) => {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+            const share = value / 255;
+            return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const behind = [];
+    for (let box = element; box; box = box.parentElement) behind.unshift(getComputedStyle(box).backgroundColor);
+    const ground = ['white', ...behind].map(paint).at(-1);
+    const text = paint(getComputedStyle(element, part).color);
+    return (Math.max(ground, text) + 0.05) / (Math.min(ground, text) + 0.05);
+}"""
+
+
+@pytest.fixture
+def contrast() -> Callable[..., float]:
+    """`contrast(locator)`, or `contrast(locator, "::placeholder")` for a part of it."""
+    return lambda locator, part=None: locator.evaluate(CONTRAST, part)

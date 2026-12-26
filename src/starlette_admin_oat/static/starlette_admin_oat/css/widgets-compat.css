@@ -78,6 +78,11 @@
       font-family: inherit;
       font-size: var(--tblr-control-font-size, 0.875rem);
       color: var(--tblr-body-color);
+
+      &::placeholder {
+        color: var(--tblr-secondary-color);
+        opacity: 1;
+      }
     }
     .select2-selection__clear {
       block-size: auto;
@@ -218,6 +223,9 @@ div.jsoneditor.jsoneditor {
     color: var(--tblr-body-color);
     background-color: var(--tblr-bg-forms);
   }
+  input[type="checkbox"] {
+    block-size: 1rem;
+  }
   .jsoneditor-search input {
     min-block-size: 0;
     padding: 0;
@@ -306,7 +314,14 @@ div.jsoneditor.jsoneditor {
   .apexcharts-legend-text {
     font-family: inherit !important;
   }
-  :is(.apexcharts-xaxis-label, .apexcharts-yaxis-label, .apexcharts-title-text, .apexcharts-subtitle-text) {
+  :is(
+    .apexcharts-xaxis-label,
+    .apexcharts-yaxis-label,
+    .apexcharts-xaxis-title-text,
+    .apexcharts-yaxis-title-text,
+    .apexcharts-title-text,
+    .apexcharts-subtitle-text
+  ) {
     fill: var(--tblr-secondary-color);
   }
   .apexcharts-legend-text {
@@ -315,8 +330,11 @@ div.jsoneditor.jsoneditor {
   :is(.apexcharts-gridline, .apexcharts-xaxis-tick, .apexcharts-xaxis line, .apexcharts-grid-borders line) {
     stroke: var(--tblr-border-color);
   }
-  :is(.apexcharts-pie-area, .apexcharts-legend-marker path) {
+  :is(.apexcharts-pie-area, .apexcharts-heatmap-rect, .apexcharts-legend-marker path) {
     stroke: var(--tblr-bg-surface);
+  }
+  .apexcharts-radialbar-track path {
+    stroke: var(--tblr-bg-surface-secondary);
   }
   .apexcharts-toolbar {
     background: none;

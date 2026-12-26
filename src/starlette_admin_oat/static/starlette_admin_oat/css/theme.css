@@ -11,7 +11,7 @@
   .skip-link {
     position: fixed;
     inset: var(--space-2) auto auto var(--space-2);
-    z-index: 20;
+    z-index: 1030;
     padding: var(--space-2) var(--space-3);
     font-size: var(--text-7);
     color: var(--foreground);
@@ -49,6 +49,10 @@
       inset-block-start: var(--header-height);
       block-size: calc(100dvh - var(--header-height));
     }
+    /* What a page puts into the block `page_footer` */
+    > main ~ * {
+      grid-column: -2 / -1;
+    }
     /* Login and error pages */
     &:not(:has(> aside)) {
       grid-template-columns: minmax(0, 1fr);
@@ -59,7 +63,8 @@
     }
   }
   .page-top {
-    z-index: 10;
+    /* Above the buttons of a chart */
+    z-index: 1020;
     min-block-size: var(--header-height);
   }
   [data-sidebar-toggle] {
@@ -238,6 +243,23 @@
   }
   .card-table th {
     white-space: nowrap;
+  }
+  /* Only some rows are selected. */
+  input[type="checkbox"]:indeterminate {
+    background-color: var(--primary);
+    border-color: var(--primary);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 40% 20%;
+      background-color: var(--primary-foreground);
+    }
+  }
+  /* Words that a search has found */
+  mark {
+    color: inherit;
+    background-color: color-mix(in srgb, var(--warning) 30%, transparent);
   }
   /* The fields of a form: their column has a gap already. */
   .flex-column.gap-3 > .mb-3,

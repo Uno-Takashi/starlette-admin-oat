@@ -8,7 +8,7 @@ import pytest
 import starlette_admin_oat
 
 CSS = Path(starlette_admin_oat.__file__).parent / "static/starlette_admin_oat/css"
-SHARED = ["tabler-compat.css", "widgets-compat.css"]
+SHARED = ["tabler-compat.css", "colors.css", "widgets-compat.css"]
 
 
 def read(name: str) -> str:
@@ -37,7 +37,7 @@ def test_no_colour_is_written_down(name):
 
 def test_the_order_of_the_layers():
     """The first time that a page names a layer decides about its place."""
-    files = ["vendor/oat.min", "tokens", "tabler-compat", "theme", "lucide"]
+    files = ["vendor/oat.min", "tokens", "tabler-compat", "colors", "theme", "lucide"]
     css = "".join(read(f"{name}.css") for name in files)
     names = [name.strip() for group in re.findall(r"@layer ([\w,. -]+)[{;]", css) for name in group.split(",")]
     order = ["theme", "base", "components", "animations", "utilities", "compat", "compat-utilities", "admin"]
