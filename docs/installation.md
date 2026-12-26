@@ -25,8 +25,9 @@ from starlette_admin_oat import OatTheme
 admin = Admin(engine, theme=OatTheme())
 ```
 
-The theme serves its files from the address of the admin, together with those of starlette-admin. The version of the
-package is part of their addresses, so browsers load them again after an update.
+The theme serves its files from the address of the admin, together with those of starlette-admin. They are in a folder
+of their own, `starlette_admin_oat/`, so a `css/theme.css` in the `static_dir` of an application does not replace one.
+The version of the package is part of their addresses, so browsers load them again after an update.
 
 For other languages than English, install starlette-admin with its extra `i18n`, as without the theme:
 

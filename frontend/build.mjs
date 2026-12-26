@@ -9,6 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const modules = join(here, 'node_modules');
 const root = join(here, '..');
 const PACKAGE = 'src/starlette_admin_oat';
+const STATIC = `${PACKAGE}/static/starlette_admin_oat`;
 const check = process.argv.includes('--check');
 const out = check ? mkdtempSync(join(tmpdir(), 'starlette-admin-oat-')) : root;
 const written = [];
@@ -22,7 +23,7 @@ const write = (path, text) => {
 };
 
 function copyStylesheet() {
-  write(`${PACKAGE}/static/css/vendor/oat.min.css`, `${read(modules, '@knadh/oat/oat.min.css').trimEnd()}\n`);
+  write(`${STATIC}/css/vendor/oat.min.css`, `${read(modules, '@knadh/oat/oat.min.css').trimEnd()}\n`);
 }
 
 // Core draws icons as `<i class="...">`, so each one is a mask. Only the icons that are named here or in icons.txt.
@@ -64,7 +65,7 @@ function buildIcons() {
     const data = encodeURIComponent(picture).replace(/%(?:2F|3A|3D|20|2C)/g, decodeURIComponent);
     return `.lu-${name}{--lu:url("data:image/svg+xml,${data}")}\n`;
   });
-  write(`${PACKAGE}/static/css/lucide.css`, ICONS_HEAD + rules.join(''));
+  write(`${STATIC}/css/lucide.css`, ICONS_HEAD + rules.join(''));
   return names;
 }
 
@@ -91,7 +92,7 @@ function buildPalettes() {
 // The licences of everything that is copied or compiled into the package.
 function buildNotices() {
   const notices = [
-    ['Oat', '@knadh/oat', '`static/css/vendor/oat.min.css`'],
+    ['Oat', '@knadh/oat', '`css/vendor/oat.min.css`'],
     ['Tailwind CSS', 'tailwindcss', 'the colour scales'],
     ['Lucide', 'lucide-static', 'the icons'],
   ].map(([name, dir, used]) => {
