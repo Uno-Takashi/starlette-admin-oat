@@ -775,6 +775,7 @@
     }
     &.disabled > .page-link {
       pointer-events: none;
+      opacity: 0.5;
     }
   }
   .page-link {
@@ -932,6 +933,7 @@
 
       flex: 0 0 auto;
       inline-size: 100%;
+      min-inline-size: 0;
       max-inline-size: 100%;
       padding-inline: calc(var(--_g) / 2);
     }

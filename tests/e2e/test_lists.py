@@ -2,6 +2,7 @@
 
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 
@@ -58,3 +59,57 @@ def test_errors_are_at_their_fields(goto):
     page.evaluate("document.querySelectorAll('form').forEach(form => form.noValidate = true)")
     page.get_by_role("button", name="Save", exact=True).click()
     expect(page.locator(".is-invalid").first).to_be_visible()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_found_words_can_be_read(goto, contrast, scheme):
+    page = goto("book/list?q=botchan", scheme)
+    words = page.locator("tbody mark")
+    expect(words.first).to_be_visible()
+    assert min(contrast(word) for word in words.all()) >= 4.5
+
+
+def test_a_page_that_does_not_exist_looks_like_that(goto):
+    page = goto("book/list")
+    expect(page.locator(".page-item.disabled > .page-link").first).to_have_css("opacity", "0.5")
+    expect(page.locator(".page-item:not(.disabled) > .page-link").first).to_have_css("opacity", "1")
+
+
+def test_all_some_or_no_rows_are_selected(goto):
+    page = goto("book/list")
+    every, first = page.locator("#select-all-rows"), page.locator("tbody input[type=checkbox]").first
+
+    def picture() -> bytes:
+        page.mouse.move(0, 0)
+        return every.screenshot(animations="disabled")
+
+    none = picture()
+    first.check()
+    some = picture()
+    every.check()
+    assert len({none, some, picture()}) == 3
+
+
+def test_the_search_of_a_detail_page_is_beside_its_icon(goto):
+    page = goto("sample/detail?pk=1")
+    icon = page.locator(".input-icon-addon > svg").bounding_box()
+    field = page.locator(".input-icon > input")
+    padding = field.evaluate("field => parseFloat(getComputedStyle(field).paddingInlineStart)")
+    assert field.bounding_box()["x"] + padding >= icon["x"] + icon["width"]
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_a_field_for_several_values_says_what_it_is_for(goto, contrast, scheme):
+    page = goto("book/create", scheme)
+    field = page.locator(".select2-selection--multiple .select2-search__field").first
+    assert contrast(field, "::placeholder") >= 4.5
+
+
+def test_a_boolean_in_the_json_editor(goto):
+    page = goto("sample/edit?pk=1")
+    page.get_by_role("tab", name="Text and data").click()
+    page.locator(".jsoneditor-expand-all").click()
+    box = page.locator(".jsoneditor-tree input[type=checkbox]")
+    expect(box).to_be_checked()
+    size = box.bounding_box()
+    assert min(size["width"], size["height"]) >= 12
