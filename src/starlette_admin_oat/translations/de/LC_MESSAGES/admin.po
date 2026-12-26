@@ -1,0 +1,39 @@
+# Texts of the theme that starlette-admin does not have.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Skip to main content"
+msgstr "Zum Hauptinhalt springen"
+
+msgid "Toggle navigation"
+msgstr "Navigation ein- oder ausblenden"
+
+msgid "Main navigation"
+msgstr "Hauptnavigation"
+
+msgid "Change language"
+msgstr "Sprache ändern"
+
+msgid "Change timezone"
+msgstr "Zeitzone ändern"
+
+msgid "Colour scheme"
+msgstr "Farbschema"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "System"
+msgstr "System"
+
+msgid "Open user menu"
+msgstr "Benutzermenü öffnen"
+

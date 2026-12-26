@@ -1,0 +1,357 @@
+/* The widgets of other projects, against Tabler's tokens: Select2, flatpickr, the JSON viewer and editor, ApexCharts and
+   TinyMCE. Their own stylesheets are in no layer, so this one is in none either, and has to be linked after them. The
+   rules for Select2 come from django-oat-admin. */
+.select2-container--default.select2-container {
+  min-inline-size: 0;
+
+  /* The field. The menu is a container as well, at the end of the page, and as wide as the field by itself. */
+  &:has(> .selection) {
+    inline-size: 100% !important;
+  }
+  .select2-selection {
+    min-block-size: 2.25rem;
+    background-color: var(--tblr-bg-forms);
+    border: 1px solid var(--tblr-border-color-active);
+    border-radius: var(--tblr-border-radius);
+    outline: none;
+  }
+  .select2-selection--single {
+    block-size: 2.25rem;
+
+    .select2-selection__rendered {
+      padding-inline: 0.75rem 3rem;
+      font-size: 0.875rem;
+      line-height: 2.125rem;
+      color: var(--tblr-body-color);
+    }
+    .select2-selection__placeholder {
+      color: var(--tblr-secondary-color);
+    }
+    .select2-selection__arrow {
+      block-size: 2.125rem;
+      inset-inline-end: 0.375rem;
+
+      b {
+        inline-size: 0.875rem;
+        block-size: 0.875rem;
+        margin: -0.4375rem 0 0 -0.4375rem;
+        background: var(--tblr-secondary-color);
+        border: 0;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+    }
+    /* It is a `button`, and a theme may give every button a padding. */
+    .select2-selection__clear {
+      block-size: 2.125rem;
+      margin-inline-end: 1.5rem;
+      padding: 0;
+      line-height: 2.125rem;
+      color: var(--tblr-secondary-color);
+    }
+  }
+  .select2-selection--multiple {
+    padding: 0.125rem 2rem 0.25rem 0.25rem;
+
+    .select2-selection__rendered {
+      margin: 0;
+    }
+    .select2-selection__choice {
+      margin: 0.25rem 0 0 0.25rem;
+      font-size: 0.8125rem;
+      color: var(--tblr-body-color);
+      background-color: var(--tblr-bg-surface-secondary);
+      border: 0;
+      border-radius: var(--tblr-border-radius-sm);
+    }
+    .select2-selection__choice__remove {
+      color: var(--tblr-secondary-color);
+      border: 0;
+    }
+    .select2-search__field {
+      min-block-size: 1.375rem;
+      margin: 0.25rem 0 0 0.375rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: var(--tblr-body-color);
+    }
+    .select2-selection__clear {
+      block-size: auto;
+      margin: 0.25rem 0.5rem 0 0;
+      color: var(--tblr-secondary-color);
+    }
+  }
+  &:is(.select2-container--focus, .select2-container--open) .select2-selection {
+    border-color: var(--tblr-focus-border-color);
+    box-shadow: 0 0 0 3px var(--tblr-focus-ring-color);
+  }
+  .is-invalid & .select2-selection {
+    border-color: var(--tblr-danger);
+  }
+  .select2-dropdown {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    box-shadow: var(--tblr-box-shadow-dropdown);
+  }
+  .select2-search--dropdown {
+    padding: 0.5rem;
+
+    .select2-search__field {
+      margin: 0;
+      padding: 0.25rem 0.5rem;
+      color: var(--tblr-body-color);
+      background-color: var(--tblr-bg-forms);
+      border: 1px solid var(--tblr-border-color-active);
+      border-radius: var(--tblr-border-radius);
+      outline: none;
+    }
+  }
+  .select2-results > .select2-results__options {
+    margin: 0;
+    padding: 0.25rem;
+  }
+  .select2-results__option {
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--tblr-border-radius-sm);
+  }
+  .select2-results__option--selected {
+    font-weight: var(--tblr-font-weight-medium);
+    background: none;
+  }
+  .select2-results__option--highlighted.select2-results__option--selectable {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-active-bg);
+  }
+}
+
+/* The calendar of flatpickr is always white without this. */
+.flatpickr-calendar.flatpickr-calendar {
+  color: var(--tblr-body-color);
+  background-color: var(--tblr-bg-surface);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  box-shadow: var(--tblr-box-shadow-dropdown);
+
+  &::before,
+  &::after {
+    content: none;
+  }
+  :is(.flatpickr-month, .flatpickr-weekday, .flatpickr-prev-month, .flatpickr-next-month, .numInput,
+      .flatpickr-time-separator, .flatpickr-am-pm, .flatpickr-day, .cur-year, .flatpickr-monthDropdown-months) {
+    color: var(--tblr-body-color);
+    fill: var(--tblr-body-color);
+  }
+  :is(.flatpickr-weekday, .prevMonthDay, .nextMonthDay) {
+    color: var(--tblr-secondary-color);
+  }
+  :is(.flatpickr-day, .numInput, .flatpickr-am-pm):is(:hover, :focus) {
+    background-color: var(--tblr-active-bg);
+    border-color: transparent;
+  }
+  .flatpickr-day.today {
+    border-color: var(--tblr-border-color-active);
+  }
+  .flatpickr-day.selected {
+    color: var(--tblr-primary-fg);
+    background-color: var(--tblr-primary);
+    border-color: transparent;
+  }
+  /* Without `appearance` WebKit has no button behind it. */
+  .flatpickr-monthDropdown-months {
+    padding-inline: 0.5rem 1.25rem;
+    background: var(--tblr-bg-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 0.125rem center / 1rem no-repeat;
+    appearance: none;
+  }
+  :is(.flatpickr-days, .flatpickr-innerContainer, .flatpickr-time) {
+    border-color: var(--tblr-border-color);
+  }
+  /* A theme that styles `input` by its element gives these the width of a form field. */
+  .flatpickr-time input {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+/* ---- JSON on list and detail pages ---- */
+.json-document.json-document {
+  padding: 0;
+
+  :is(.json-array, .json-dict) {
+    border-inline-start-color: var(--tblr-border-color-active);
+  }
+  .json-string {
+    color: var(--tblr-success);
+  }
+  .json-literal {
+    font-weight: inherit;
+    color: var(--tblr-info);
+  }
+  :is(.json-placeholder, .json-toggle::before),
+  .json-toggle:hover::before {
+    color: var(--tblr-secondary-color);
+  }
+}
+
+/* ---- JSON editor ---- */
+div.jsoneditor.jsoneditor {
+  color: var(--tblr-body-color);
+  background-color: var(--tblr-bg-forms);
+  border: 1px solid var(--tblr-border-color-active);
+
+  /* The icons are white pictures, so the bar is dark in both modes. */
+  > .jsoneditor-menu {
+    background-color: oklch(from var(--tblr-bg-surface) 0.35 c h);
+    border-color: transparent;
+  }
+  :is(.jsoneditor-tree, .jsoneditor-text, .jsoneditor-preview, .jsoneditor-frame, .jsoneditor-search input) {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-forms);
+  }
+  .jsoneditor-search input {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  :is(.jsoneditor-navigation-bar, .jsoneditor-statusbar) {
+    color: var(--tblr-secondary-color);
+    background-color: var(--tblr-bg-surface-secondary);
+    border-color: var(--tblr-border-color);
+  }
+  :is(tr, td) {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  tr:is(.jsoneditor-highlight, .jsoneditor-selected) {
+    background-color: var(--tblr-active-bg);
+  }
+  :is(.jsoneditor-field, .jsoneditor-value) {
+    color: var(--tblr-body-color);
+
+    &:is(.jsoneditor-highlight, [contenteditable="true"]:is(:hover, :focus)) {
+      background-color: var(--tblr-active-bg);
+      border-color: var(--tblr-focus-border-color);
+    }
+  }
+  :is(.jsoneditor-readonly, td.jsoneditor-separator, .jsoneditor-default) {
+    color: var(--tblr-secondary-color);
+  }
+  td.jsoneditor-separator {
+    padding-block: 3px;
+  }
+  [data-bs-theme="dark"] & button:is(.jsoneditor-collapsed, .jsoneditor-expanded) {
+    filter: invert(1);
+  }
+  .jsoneditor-value.jsoneditor-string {
+    color: var(--tblr-success);
+  }
+  .jsoneditor-value:is(.jsoneditor-number, .jsoneditor-boolean, .jsoneditor-null) {
+    color: var(--tblr-info);
+  }
+  .jsoneditor-contextmenu .jsoneditor-menu {
+    background-color: var(--tblr-bg-surface);
+    border-color: var(--tblr-border-color);
+
+    button {
+      color: var(--tblr-body-color);
+
+      &:is(:hover, :focus, .jsoneditor-selected) {
+        color: var(--tblr-body-color);
+        background-color: var(--tblr-active-bg);
+      }
+    }
+  }
+  /* The mode "code" is the editor Ace. */
+  .ace-jsoneditor.ace_editor :is(.ace_scroller, .ace_gutter, .ace_text-layer, .ace_variable, .ace_operator) {
+    color: var(--tblr-body-color);
+    background-color: transparent;
+  }
+  .ace-jsoneditor.ace_editor {
+    background-color: var(--tblr-bg-forms);
+
+    :is(.ace_gutter-active-line, .ace_marker-layer .ace_active-line, .ace_marker-layer .ace_selection) {
+      background-color: var(--tblr-active-bg);
+    }
+    .ace_gutter {
+      color: var(--tblr-secondary-color);
+      background-color: var(--tblr-bg-surface-secondary);
+    }
+    .ace_cursor {
+      border-color: var(--tblr-body-color);
+    }
+    .ace_string {
+      color: var(--tblr-success);
+    }
+    .ace_constant {
+      color: var(--tblr-info);
+    }
+  }
+}
+
+/* ---- ApexCharts writes its colours as attributes, or as styles where this says `!important` ---- */
+.apexcharts-canvas.apexcharts-canvas {
+  text,
+  .apexcharts-legend-text {
+    font-family: inherit !important;
+  }
+  :is(.apexcharts-xaxis-label, .apexcharts-yaxis-label, .apexcharts-title-text, .apexcharts-subtitle-text) {
+    fill: var(--tblr-secondary-color);
+  }
+  .apexcharts-legend-text {
+    color: var(--tblr-body-color) !important;
+  }
+  :is(.apexcharts-gridline, .apexcharts-xaxis-tick, .apexcharts-xaxis line, .apexcharts-grid-borders line) {
+    stroke: var(--tblr-border-color);
+  }
+  :is(.apexcharts-pie-area, .apexcharts-legend-marker path) {
+    stroke: var(--tblr-bg-surface);
+  }
+  .apexcharts-toolbar {
+    background: none;
+    box-shadow: none;
+  }
+  :is(.apexcharts-menu, .apexcharts-tooltip, .apexcharts-tooltip-title, .apexcharts-xaxistooltip) {
+    color: var(--tblr-body-color);
+    background: var(--tblr-bg-surface);
+    border-color: var(--tblr-border-color);
+  }
+  .apexcharts-menu-item:hover {
+    background: var(--tblr-active-bg);
+  }
+}
+
+/* ---- TinyMCE loads its skin later, and the skin has two classes in most rules ---- */
+.tox.tox.tox-tinymce {
+  border: 1px solid var(--tblr-border-color-active);
+  border-radius: var(--tblr-border-radius);
+
+  :is(.tox-editor-container, .tox-editor-header, .tox-toolbar-overlord, .tox-toolbar__primary, .tox-toolbar__overflow) {
+    background: var(--tblr-bg-surface);
+    border-color: var(--tblr-border-color);
+    box-shadow: none;
+  }
+  .tox-editor-header {
+    border-block-end: 1px solid var(--tblr-border-color);
+  }
+  .tox-edit-area,
+  .tox-edit-area__iframe {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-forms);
+  }
+  .tox-tbtn {
+    color: var(--tblr-body-color);
+
+    svg {
+      fill: currentColor;
+    }
+    &:is(:hover, :focus, .tox-tbtn--enabled):not(.tox-tbtn--disabled) {
+      background: var(--tblr-active-bg);
+    }
+  }
+}

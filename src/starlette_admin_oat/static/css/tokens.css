@@ -1,0 +1,97 @@
+/* Tokens. First those that Oat does not have, from django-oat-admin; then Tabler's names for the tokens of this theme,
+   the only thing that `tabler-compat.css` and the stylesheets of core read. */
+@layer theme {
+  :root {
+    --muted-foreground: light-dark(#63636c, #a1a1aa);
+    --danger: light-dark(#c62828, #f4807b);
+    --success: light-dark(#007a30, #6cc070);
+    --warning: light-dark(#955200, #f0a030);
+    --info: light-dark(#1d5fbf, #7db4f5);
+    --header-height: 3.5rem;
+    --sidebar-width: 16rem;
+  }
+
+  /* `light dark`, Oat's default, follows the system. */
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  :root {
+    --tblr-body-color: var(--foreground);
+    --tblr-body-bg: var(--background);
+    --tblr-secondary-color: var(--muted-foreground);
+    --tblr-bg-surface: var(--card);
+    --tblr-bg-surface-secondary: var(--secondary);
+    --tblr-bg-forms: var(--background);
+    --tblr-active-bg: var(--accent);
+    --tblr-border-width: 1px;
+    --tblr-border-color: var(--border);
+    --tblr-border-color-translucent: var(--border);
+    --tblr-border-color-active: var(--input);
+    --tblr-border-radius: var(--radius-medium);
+    --tblr-border-radius-sm: var(--radius-small);
+    --tblr-border-radius-lg: var(--radius-large);
+    --tblr-focus-ring-color: rgb(from var(--ring) r g b / 0.25);
+    --tblr-focus-border-color: var(--ring);
+    --tblr-link-color: light-dark(var(--primary), color-mix(in srgb, var(--primary) 65%, #fff));
+
+    --tblr-primary: var(--primary);
+    --tblr-primary-fg: var(--primary-foreground);
+    --tblr-secondary: var(--muted-foreground);
+    --tblr-success: var(--success);
+    --tblr-warning: var(--warning);
+    --tblr-danger: var(--danger);
+    --tblr-info: var(--info);
+
+    --tblr-font-weight-medium: var(--font-medium);
+    --tblr-font-weight-bold: var(--font-semibold);
+    --tblr-box-shadow: var(--shadow-small);
+    --tblr-box-shadow-dropdown: var(--shadow-medium);
+    --tblr-box-shadow-modal: var(--shadow-large);
+    --tblr-table-hover-bg: var(--accent);
+    --tblr-table-hover-color: var(--foreground);
+  }
+}
+
+/* Scripts of core read these with `getPropertyValue`. A registered colour comes back as `rgb()`, any other token as the
+   text `light-dark(...)`, which ApexCharts cannot read. */
+@property --tblr-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tblr-secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tblr-success {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tblr-warning {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tblr-danger {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tblr-info {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer base {
+  /* An accent that carries white text is too dark for text on a dark card. */
+  a {
+    color: var(--tblr-link-color);
+  }
+}

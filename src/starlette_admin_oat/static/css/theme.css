@@ -1,0 +1,310 @@
+/* What belongs to Oat: the shell, the login page, and where Oat's rules for plain elements meet core's markup. The
+   shell comes from django-oat-admin. */
+@layer admin {
+  /* So that a field with an error, which the browser scrolls to, is not behind the top bar */
+  html {
+    scroll-padding-block-start: calc(var(--header-height) + var(--space-10));
+  }
+  body {
+    min-block-size: 100dvh;
+  }
+  .skip-link {
+    position: fixed;
+    inset: var(--space-2) auto auto var(--space-2);
+    z-index: 20;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-7);
+    color: var(--foreground);
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+
+    &:not(:focus) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+  }
+  :root:not(.dark) .dark-only,
+  :root.dark .light-only {
+    display: none;
+  }
+
+  /* ---- Page: Oat scrolls the main area, here the page scrolls, so that it prints whole ---- */
+  [data-sidebar-layout] {
+    block-size: auto;
+    min-block-size: 100dvh;
+
+    > main {
+      --_side: var(--space-4);
+      padding: var(--_side) max(var(--_side), (100% - 90rem) / 2);
+      overflow: visible;
+      outline: none;
+
+      @media (width > 768px) {
+        --_side: var(--space-6);
+      }
+    }
+    > aside[data-sidebar] {
+      position: sticky;
+      inset-block-start: var(--header-height);
+      block-size: calc(100dvh - var(--header-height));
+    }
+    /* Login and error pages */
+    &:not(:has(> aside)) {
+      grid-template-columns: minmax(0, 1fr);
+
+      [data-sidebar-toggle] {
+        display: none;
+      }
+    }
+  }
+  .page-top {
+    z-index: 10;
+    min-block-size: var(--header-height);
+  }
+  [data-sidebar-toggle] {
+    display: inline-flex;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    color: var(--foreground);
+
+    &:hover:not(:disabled) {
+      background-color: var(--accent);
+    }
+  }
+  /* The state is known before the scripts run, so the page does not jump. */
+  @media (width > 768px) {
+    html[data-sidebar="closed"]:not([data-ready]) [data-sidebar-layout]:has(> aside) {
+      grid-template-columns: 0 1fr;
+
+      > aside {
+        visibility: hidden;
+      }
+    }
+  }
+  html:not([data-ready]) :is([data-sidebar-layout], [data-sidebar]) {
+    transition: none !important;
+  }
+  @media (width <= 768px) {
+    [data-sidebar-layout] {
+      grid-template-columns: minmax(0, 1fr) !important;
+
+      > aside[data-sidebar] {
+        position: fixed;
+        inset-block: var(--header-height) 0;
+        inset-inline-start: 0;
+        visibility: hidden;
+        transition: transform var(--transition), visibility var(--transition);
+      }
+      &[data-sidebar-open] > aside[data-sidebar] {
+        visibility: visible;
+      }
+    }
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    font-weight: var(--font-semibold);
+    color: var(--foreground);
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+  .brand-logo {
+    max-block-size: 2rem;
+  }
+  .header-tools {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+
+    @media (width <= 768px) {
+      .btn > span {
+        display: none;
+      }
+    }
+  }
+  .user-button {
+    padding: 0;
+    color: var(--foreground);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-full);
+
+    &:hover:not(:disabled) {
+      background: none;
+    }
+    > .avatar {
+      color: var(--primary-foreground);
+      background-color: var(--primary);
+      border-radius: var(--radius-full);
+    }
+  }
+  .user-name {
+    padding: var(--space-2);
+    margin-block-end: var(--space-1);
+    font-weight: var(--font-medium);
+    border-block-end: 1px solid var(--border);
+  }
+  [data-theme-choice][aria-pressed="true"] {
+    font-weight: var(--font-medium);
+    background-color: var(--accent);
+  }
+  #sidebar :is(a, summary) {
+    align-items: center;
+    padding-block: 0.375rem;
+    font-weight: var(--font-normal);
+
+    > i {
+      color: var(--muted-foreground);
+      text-align: center;
+    }
+    &[aria-current="page"] {
+      font-weight: var(--font-medium);
+      box-shadow: inset 2px 0 var(--primary);
+    }
+  }
+
+  /* ---- Titles: core writes heading and breadcrumbs in one row, Oat has the breadcrumbs above ---- */
+  .page-header > .d-flex {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: var(--space-2);
+    margin-block-end: var(--space-4);
+
+    > h1 {
+      margin: 0;
+      font-size: var(--text-3);
+    }
+  }
+  .card-title {
+    font-size: var(--text-6);
+  }
+  /* Text that core leaves without a size: Tabler has 14px for a page, Oat 16px. */
+  main,
+  .modal-content {
+    font-size: var(--text-7);
+  }
+  dt {
+    font-weight: var(--font-medium);
+  }
+  @media (width <= 768px) {
+    main .card-header .btn:not(.btn-icon) {
+      padding-inline: 0.625rem;
+    }
+    .row-cards > .col {
+      min-inline-size: 10rem;
+    }
+  }
+
+  /* ---- Oat's look for core's components ---- */
+  .alert {
+    border-width: 0;
+    border-inline-start: var(--space-1) solid var(--_tone);
+  }
+  .inline-formset {
+    border-inline: 0;
+    border-block-end: 0;
+    box-shadow: none;
+
+    > .card-header {
+      color: inherit;
+      background: var(--faint);
+
+      .text-white {
+        color: inherit;
+      }
+    }
+  }
+  /* Core writes the number of an inline row and its delete button in two lines. */
+  .inline-row > .mb-2 + input + .text-end {
+    margin-block-start: -2.25rem;
+  }
+  .card-table th {
+    white-space: nowrap;
+  }
+  /* The fields of a form: their column has a gap already. */
+  .flex-column.gap-3 > .mb-3,
+  .flex-column.gap-3 > .row .mb-3 {
+    margin-block-end: 0;
+  }
+  .flex-column.gap-3 > .row {
+    row-gap: var(--space-4);
+  }
+  /* Links in a table look like text until the pointer is on them. */
+  td a:not(.btn, .dropdown-item, .badge) {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--input);
+    text-underline-offset: 4px;
+  }
+  td > .d-flex > a[title] {
+    padding: var(--space-1);
+    color: var(--muted-foreground);
+
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+  /* Oat shows every `role="alert"` as a box, also a hidden one. Core uses the role for errors in its popover. */
+  .inline-edit-popover [role="alert"] {
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* ---- Login ---- */
+  .login {
+    display: grid;
+    gap: var(--space-6);
+    max-inline-size: 24rem;
+    margin: 8dvh auto 0;
+
+    > .card {
+      display: grid;
+      gap: var(--space-4);
+      padding: var(--space-6);
+
+      > h1 {
+        margin: 0;
+        font-size: var(--text-4);
+        text-align: center;
+      }
+      > .alert {
+        margin: 0;
+      }
+    }
+  }
+  .login-logo {
+    max-block-size: 3rem;
+    margin-inline: auto;
+  }
+  .password-field {
+    position: relative;
+
+    > input {
+      padding-inline-end: 2.75rem;
+    }
+    > button {
+      position: absolute;
+      inset-block-end: 0.1875rem;
+      inset-inline-end: 0.1875rem;
+
+      &[aria-pressed="false"] > :last-child,
+      &[aria-pressed="true"] > :first-child {
+        display: none;
+      }
+    }
+  }
+}

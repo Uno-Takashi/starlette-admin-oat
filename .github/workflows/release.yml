@@ -1,0 +1,151 @@
+name: Release
+run-name: Release (${{ inputs.bump }}) to ${{ inputs.target }}
+
+# Publishes what CHANGELOG.md has under "Unreleased" as the next version.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Next version. patch: fixes. minor: something new. major: users have to change something."
+        type: choice
+        options: [patch, minor, major]
+        required: true
+      target:
+        description: Where the files go. A version on PyPI cannot be replaced.
+        type: choice
+        options: [PyPI, TestPyPI, nowhere]
+        required: true
+
+concurrency: release
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: CI has passed for this commit on main
+        if: inputs.target == 'PyPI'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::Only main can be released"; exit 1; }
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main \
+            --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          test "$runs" -gt 0 || { echo "::error::CI has not passed on main for $GITHUB_SHA"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - id: version
+        name: Version, changelog and notes
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          mkdir release
+          version=$(uv run --no-project python scripts/release.py "$BUMP" release/notes.md)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          git diff > release/changes.patch
+          cat release/changes.patch release/notes.md
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: The wheel in an empty environment
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+        run: uv run --frozen nox -s package -- dist/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+
+  testpypi:
+    name: Publish to TestPyPI
+    if: inputs.target == 'TestPyPI'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/starlette-admin-oat/
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  tag:
+    name: Commit and tag
+    if: inputs.target == 'PyPI'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: true  # For the push
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+      - name: The push fails if main has changed since the build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index "$RUNNER_TEMP/release/changes.patch"
+          git commit --message "Release $VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/v$VERSION"
+
+  pypi:
+    name: Publish to PyPI
+    needs: [build, tag]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/project/starlette-admin-oat/${{ needs.build.outputs.version }}/
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+
+  github:
+    name: Publish on GitHub
+    needs: [build, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+      - run: gh release create "v$VERSION" dist/* --verify-tag --title "$VERSION" --notes-file release/notes.md
+      - name: CI, which does not start by itself for a commit of a workflow
+        run: gh workflow run ci.yml --ref main

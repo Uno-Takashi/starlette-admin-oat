@@ -1,0 +1,37 @@
+{# The menu in Oat's markup: plain links, <details> for groups, `aria-current` for the open page. #}
+{% macro _label(view) -%}
+    {% if view.icon %}<i class="{{ icon(view.icon) }}" aria-hidden="true"></i>{% endif %}<span>{{ view.menu_label }}</span>
+{%- endmacro %}
+{% macro _link(view, href) -%}
+    <li>
+        <a href="{{ href }}"{% if view.is_active(request) %} aria-current="page"{% endif %}>{{ _label(view) }}</a>
+    </li>
+{%- endmacro %}
+{% macro extern_link(view) -%}
+    <li>
+        <a href="{{ view.url }}" target="{{ view.target }}">{{ _label(view) }}</a>
+    </li>
+{%- endmacro %}
+{% macro custom_link(view) -%}{{ _link(view, url_for(__name__, path=view.path)) }}{%- endmacro %}
+{% macro view_link(view) -%}{{ _link(view, url_for(__name__ ~ ':list', key=view.key)) }}{%- endmacro %}
+{% macro dropdown_link(view) -%}
+    <li>
+        <details{% if view.is_active(request) or view.always_open %} open{% endif %}>
+            <summary>{{ _label(view) }}</summary>
+            <ul>
+                {% for item in view.views if item.is_accessible(request) %}{{ menu_entry(item) }}{% endfor %}
+            </ul>
+        </details>
+    </li>
+{%- endmacro %}
+{% macro menu_entry(view) -%}
+    {% if (view | is_link) %}
+        {{ extern_link(view) }}
+    {% elif (view | is_custom_view) and view.add_to_menu %}
+        {{ custom_link(view) }}
+    {% elif (view | is_model_view) %}
+        {{ view_link(view) }}
+    {% elif (view | is_dropdown) %}
+        {{ dropdown_link(view) }}
+    {% endif %}
+{%- endmacro %}

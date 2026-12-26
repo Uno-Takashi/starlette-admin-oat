@@ -1,0 +1,15 @@
+{
+  "name": "starlette-admin-oat-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Builds the vendored assets that ship inside the Python package.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "@knadh/oat": "1.1.1",
+    "lucide-static": "1.96.0",
+    "tailwindcss": "4.3.5"
+  }
+}

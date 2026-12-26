@@ -1,0 +1,117 @@
+"""The parts of a page that this theme brings itself: sidebar, colour scheme, login."""
+
+import re
+
+import pytest
+from playwright.sync_api import expect
+
+
+def test_colour_scheme_is_remembered(goto):
+    page = goto()
+    root = page.locator("html")
+    page.emulate_media(color_scheme="light")
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("button", name="Dark").click()
+    expect(root).to_have_attribute("data-bs-theme", "dark")
+    page.reload()
+    expect(root).to_have_attribute("data-bs-theme", "dark")
+    page.get_by_role("button", name="Colour scheme").click()
+    expect(page.get_by_role("button", name="Dark")).to_have_attribute("aria-pressed", "true")
+    page.get_by_role("button", name="System").click()
+    expect(root).to_have_attribute("data-bs-theme", "light")
+    page.emulate_media(color_scheme="dark")
+    expect(root).to_have_attribute("data-bs-theme", "dark")
+
+
+def test_the_page_is_dark_from_the_first_paint(goto):
+    page = goto()
+    page.emulate_media(color_scheme="dark")
+    page.reload(wait_until="commit")
+    page.wait_for_selector("body", state="attached")
+    assert page.locator("html").get_attribute("data-bs-theme") == "dark"
+
+
+def test_sidebar_is_remembered(goto):
+    page = goto()
+    sidebar = page.locator("#sidebar")
+    toggle = page.get_by_role("button", name="Toggle navigation")
+    expect(sidebar).to_be_visible()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    toggle.click()
+    expect(sidebar).to_be_hidden()
+    page.reload()
+    expect(sidebar).to_be_hidden()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    toggle.click()
+    expect(sidebar).to_be_visible()
+
+
+def test_sidebar_is_a_drawer_on_phones(goto):
+    page = goto()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.reload()
+    toggle = page.get_by_role("button", name="Toggle navigation")
+    link = page.locator("#sidebar").get_by_role("link", name="Books")
+    expect(link).to_be_hidden()
+    toggle.click()
+    expect(link).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(link).to_be_hidden()
+    expect(toggle).to_be_focused()
+    toggle.click()
+    link.click()
+    expect(page).to_have_url(re.compile("/book/list$"))
+
+
+def test_the_keyboard_can_skip_the_navigation(goto):
+    page = goto("widgets")
+    page.keyboard.press("Tab")
+    if page.context.browser.browser_type.name == "webkit":
+        # Safari only reaches links with the keyboard when the user has turned that on.
+        page.locator(".skip-link").focus()
+    expect(page.locator(".skip-link")).to_be_in_viewport()
+    page.keyboard.press("Enter")
+    expect(page.locator("#content")).to_be_focused()
+
+
+def test_password_can_be_shown(watched, server):
+    watched.goto(f"{server}/admin/login")
+    field = watched.locator("#password")
+    button = watched.get_by_role("button", name="Show password")
+    button.click()
+    expect(field).to_have_attribute("type", "text")
+    expect(button).to_have_attribute("aria-pressed", "true")
+    button.click()
+    expect(field).to_have_attribute("type", "password")
+
+
+def test_language_can_be_changed(goto):
+    page = goto("book/list")
+    page.get_by_role("button", name="Change language").click()
+    page.get_by_role("link", name="Deutsch").click()
+    expect(page.locator("html")).to_have_attribute("lang", "de")
+    expect(page.get_by_role("button", name="Sprache ändern")).to_be_visible()
+
+
+def test_sign_out(goto):
+    page = goto()
+    page.get_by_role("button", name="Open user menu").click()
+    page.get_by_role("button", name="Logout").click()
+    expect(page.get_by_role("heading", name="Login to your account")).to_be_visible()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_text_of_an_editor_has_the_colours_of_the_page(goto, scheme):
+    """TinyMCE comes from another server. Its frame is a document of its own."""
+    page = goto("sample/edit?pk=1")
+    page.get_by_role("tab", name="Text and data").click()
+    body = page.frame_locator(".tox-edit-area iframe").locator("body")
+    expect(body).to_be_visible()
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("button", name=scheme.capitalize()).click()
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", scheme)
+    page.wait_for_function("""() => {
+        const area = document.querySelector('.tox-edit-area');
+        const { color } = getComputedStyle(area.querySelector('iframe').contentDocument.body);
+        return color === getComputedStyle(area).color;
+    }""")

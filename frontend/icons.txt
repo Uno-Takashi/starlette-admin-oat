@@ -1,0 +1,9 @@
+# Lucide icons that applications often want for their views, next to the ones that the theme itself uses
+# (src/starlette_admin_oat/icons.py). All 1900 icons would be about 700 kB of CSS.
+activity archive at-sign badge-check ban banknote bell book book-open bookmark box boxes briefcase bug building-2
+calendar calendar-days camera chart-column chart-line chart-pie circle circle-dollar-sign circle-user
+clipboard-list clock cloud code credit-card database download external-link factory file file-text flag folder gauge
+gift graduation-cap hash headset heart history house id-card image images key landmark layout-dashboard layout-grid
+library link list lock mail map map-pin megaphone message-square newspaper package palette paperclip percent phone
+puzzle receipt refresh-cw rocket scale server settings shapes share-2 shield shield-check shield-user
+shopping-bag shopping-cart square-terminal star store table tag tags ticket truck upload users user-cog utensils wrench

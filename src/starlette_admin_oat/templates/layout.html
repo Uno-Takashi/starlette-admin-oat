@@ -1,0 +1,178 @@
+{# The shell. It keeps the name and the purpose of every block of the core layout, so that core pages and the templates
+   of an application can fill them. Pages without a sidebar (login, errors) leave the block `sidebar` empty. #}
+{% extends "base.html" %}
+{% import "macros/views.html" as macros with context %}
+{% if is_auth_enabled and not request.state.is_anonymous %}
+    {% set current_user = request.state.admin_user %}
+{% endif %}
+{% block body %}
+    <a class="skip-link" href="#content">{{ _("Skip to main content") }}</a>
+    <div class="page" data-sidebar-layout="always">
+        {% block navbar %}
+            <header class="page-top d-print-none" data-topnav>
+                <button type="button"
+                        data-sidebar-toggle
+                        aria-controls="sidebar"
+                        aria-expanded="true"
+                        aria-label="{{ _('Toggle navigation') }}">
+                    <i class="{{ icon('nav.toggle') }}" aria-hidden="true"></i>
+                </button>
+                <a class="brand" href="{{ url_for(__name__ ~ ':index') }}">
+                    {% block brand %}
+                        {% if logo_url(request) %}
+                            <img src="{{ logo_url(request) }}"
+                                 class="brand-logo"
+                                 alt="{{ app_title }}" />
+                        {% else %}
+                            {{ app_title }}
+                        {% endif %}
+                    {% endblock %}
+                </a>
+                <div class="header-tools">
+                    {% block navbar_extra %}{% endblock %}
+                    {% if i18n_config.language_switcher %}
+                        <div class="dropdown">
+                            <button type="button"
+                                    class="btn btn-ghost btn-sm"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    aria-label="{{ _('Change language') }}: {{ get_locale_display_name(get_locale()) }}">
+                                <i class="{{ icon('nav.language') }}" aria-hidden="true"></i>
+                                <span>{{ get_locale_display_name(get_locale()) }}</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                {% for lang in i18n_config.language_switcher %}
+                                    <a href="#"
+                                       class="dropdown-item language-switcher-item"
+                                       data-sa-hook="language-switcher-item"
+                                       data-sa-lang="{{ lang }}"
+                                       data-sa-cookie-name="{{ i18n_config.language_cookie_name }}">{{ get_locale_display_name(lang) }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if timezone_config and timezone_config.timezone_switcher %}
+                        <div class="dropdown">
+                            <button type="button"
+                                    class="btn btn-ghost btn-sm"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    aria-label="{{ _('Change timezone') }}: {{ get_timezone_display_name(get_timezone()) }}">
+                                <i class="{{ icon('nav.world') }}" aria-hidden="true"></i>
+                                <span>{{ get_timezone_display_name(get_timezone()) }}</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                {% for tz in timezone_config.timezone_switcher %}
+                                    <a href="#"
+                                       class="dropdown-item timezone-switcher-item"
+                                       data-sa-hook="timezone-switcher-item"
+                                       data-sa-tz="{{ tz }}"
+                                       data-sa-cookie-name="{{ timezone_config.timezone_cookie_name }}">{{ get_timezone_display_name(tz, show_offset=True) }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if theme_config.color_scheme == "auto" %}
+                        <div class="dropdown">
+                            <button type="button"
+                                    class="btn btn-ghost btn-icon btn-sm"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    aria-label="{{ _('Colour scheme') }}">
+                                <i class="{{ icon('nav.scheme_light') }} light-only" aria-hidden="true"></i>
+                                <i class="{{ icon('nav.scheme_dark') }} dark-only" aria-hidden="true"></i>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                {% for choice, label in [("light", _("Light")), ("dark", _("Dark")), ("auto", _("System"))] %}
+                                    <button type="button"
+                                            class="dropdown-item"
+                                            data-theme-choice="{{ choice }}"
+                                            aria-pressed="false">
+                                        <i class="{{ icon('nav.scheme_' ~ choice) }}" aria-hidden="true"></i>{{ label }}
+                                    </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if current_user %}
+                        <div class="dropdown">
+                            <button type="button"
+                                    class="user-button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    aria-label="{{ _('Open user menu') }}">
+                                {% block user_menu_trigger %}
+                                    <span class="avatar avatar-sm"
+                                          {% if current_user.photo_url %}style="background-image: url({{ current_user.photo_url }})"{% endif %}>
+                                        {% if not current_user.photo_url %}{{ current_user.username[:1] | upper }}{% endif %}
+                                    </span>
+                                {% endblock %}
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <div class="user-name">{{ current_user.username }}</div>
+                                {% block user_menu_items %}
+                                    <form action="{{ request.url_for(__name__ ~ ':logout') }}"
+                                          method="post">
+                                        {{ csrf_input(request) }}
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="{{ icon('auth.logout') }}" aria-hidden="true"></i>{{ _("Logout") }}
+                                        </button>
+                                    </form>
+                                {% endblock %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </header>
+        {% endblock %}
+        {% block sidebar %}
+            <aside id="sidebar" data-sidebar class="d-print-none">
+                <nav aria-label="{{ _('Main navigation') }}">
+                    {% block sidebar_menu %}
+                        <ul>
+                            {% for view in views if view.is_accessible(request) %}{{ macros.menu_entry(view) }}{% endfor %}
+                        </ul>
+                        {% if is_auth_enabled and current_user is none %}
+                            <form action="{{ request.url_for(__name__ ~ ':logout') }}"
+                                  method="post"
+                                  class="mt-3">
+                                {{ csrf_input(request) }}
+                                <button type="submit" class="btn btn-sm">
+                                    <i class="{{ icon('auth.logout') }}" aria-hidden="true"></i>{{ _("Logout") }}
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endblock %}
+                </nav>
+                {% block sidebar_footer %}{% endblock %}
+            </aside>
+        {% endblock %}
+        <main id="content" tabindex="-1">
+            <div class="page-header">
+                {% block header %}<h1 class="visually-hidden">{{ title or app_title }}</h1>{% endblock %}
+            </div>
+            {% block flash_messages %}
+                <div id="alertContainer">
+                    {%- for msg in flashed_messages or [] %}
+                        {%- set variant = "error" if msg.category == "error" else msg.category %}
+                        <div class="alert alert-dismissible {{ cls('alert.' ~ variant) }}" role="alert">
+                            <div class="alert-icon">
+                                <i class="{{ icon('flash.' ~ variant) }}" aria-hidden="true"></i>
+                            </div>
+                            <div class="alert-description">{{ msg.message }}</div>
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="{{ _('Close') }}"></button>
+                        </div>
+                    {%- endfor %}
+                </div>
+            {% endblock %}
+            {% block content_before %}{% endblock %}
+            {% block content %}{% endblock %}
+            {% block content_after %}{% endblock %}
+        </main>
+        {% block page_footer %}{% endblock %}
+    </div>
+    {% include "_sa_templates.html" %}
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block header %}{% endblock %}
+{% block sidebar %}{% endblock %}
+{% macro field_error(name) -%}
+    {% if form_errors and form_errors.has(name) %}
+        <div class="invalid-feedback" id="{{ name }}-error">{{ form_errors.msg(name) }}</div>
+    {% endif %}
+{%- endmacro %}
+{% macro error_attributes(name) -%}
+    {% if form_errors and form_errors.has(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+{% block content %}
+    <div class="login">
+        {% block login_logo %}
+            {% if login_logo_url(request) or logo_url(request) %}
+                <img src="{{ login_logo_url(request) or logo_url(request) }}"
+                     class="login-logo"
+                     alt="{{ app_title }}" />
+            {% endif %}
+        {% endblock %}
+        <form class="card" action="{{ request.url }}" method="post">
+            {{ csrf_input(request) }}
+            {% block login_title %}<h1>{{ _("Login to your account") }}</h1>{% endblock %}
+            {% if error %}
+                <div class="alert {{ cls('alert.error') }}" role="alert">
+                    <div class="alert-icon">
+                        <i class="{{ icon('flash.error') }}" aria-hidden="true"></i>
+                    </div>
+                    <div class="alert-description">{{ error }}</div>
+                </div>
+            {% endif %}
+            {% block login_form_before %}{% endblock %}
+            {% block login_fields %}
+                <div>
+                    <label for="username">{{ _("Username") }}</label>
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           autocomplete="username"
+                           {{ error_attributes("username") }} />
+                    {{ field_error("username") }}
+                </div>
+                <div>
+                    <label for="password">{{ _("Password") }}</label>
+                    <div class="password-field">
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               autocomplete="current-password"
+                               {{ error_attributes("password") }} />
+                        <button type="button"
+                                class="btn btn-ghost btn-icon btn-sm"
+                                data-password-toggle
+                                aria-controls="password"
+                                aria-pressed="false"
+                                aria-label="{{ _('Show password') }}">
+                            <i class="{{ icon('auth.password_show') }}" aria-hidden="true"></i>
+                            <i class="{{ icon('auth.password_hide') }}" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    {{ field_error("password") }}
+                </div>
+                <label>
+                    <input name="remember_me" type="checkbox" />
+                    {{ _("Remember me") }}
+                </label>
+            {% endblock %}
+            {% block login_form_footer %}
+                <button type="submit" class="btn btn-primary">{{ _("Sign in") }}</button>
+            {% endblock %}
+        </form>
+        {% block login_card_footer %}{% endblock %}
+    </div>
+{% endblock %}

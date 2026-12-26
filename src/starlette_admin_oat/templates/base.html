@@ -1,0 +1,28 @@
+{% extends "@core/base.html" %}
+{% block head_meta %}
+    {{ super() }}
+    <script src="{{ static_url(request, 'js/theme-init.js', v=theme_config.version) }}"></script>
+{% endblock %}
+{% block core_css %}
+    {# Tabler's stylesheets are left out. The order of these links is the order of the cascade layers. #}
+    <link rel="stylesheet"
+          href="{{ static_url(request, 'css/vendor/oat.min.css', v='1.1.1') }}">
+    <link rel="stylesheet"
+          href="{{ static_url(request, 'css/tokens.css', v=theme_config.version) }}">
+    <link rel="stylesheet"
+          href="{{ static_url(request, 'css/tabler-compat.css', v=theme_config.version) }}">
+    <link rel="stylesheet"
+          href="{{ static_url(request, 'css/theme.css', v=theme_config.version) }}">
+    {% if theme_config.css %}<style>{{ theme_config.css }}</style>{% endif %}
+{% endblock %}
+{# Oat uses the font of the system, so nothing is loaded from another server. #}
+{% block fonts %}{% endblock %}
+{# After the stylesheets of the fields: Select2 and flatpickr are in no layer. #}
+{% block core_inline_css %}
+    <link rel="stylesheet"
+          href="{{ static_url(request, 'css/widgets-compat.css', v=theme_config.version) }}">
+{% endblock %}
+{% block core_js %}
+    {{ super() }}
+    <script src="{{ static_url(request, 'js/shell.js', v=theme_config.version) }}"></script>
+{% endblock %}
