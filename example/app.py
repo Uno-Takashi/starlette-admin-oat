@@ -1,7 +1,7 @@
-"""Runnable demo of the theme.
+"""An application with every page of starlette-admin.
 
-uv run python example/app.py            # http://localhost:8000/admin/, user "admin", password "admin"
-ACCENT=teal BASE=slate uv run python example/app.py
+uv run python example/app.py    # http://localhost:8000/admin/, user "admin", password "admin"
+ACCENT=teal BASE=slate RADIUS=0.25rem uv run python example/app.py
 """
 
 from __future__ import annotations
@@ -142,7 +142,7 @@ class BookView(ModelView):
     page_size_options = [10, 25, 50, -1]
     column_visibility = True
     row_actions = ["view", "edit", "publish", "delete"]
-    actions = ["publish_all", "delete"]
+    actions = ["publish_all", "count_books", "delete"]
 
     @action(
         name="publish_all",
@@ -153,6 +153,10 @@ class BookView(ModelView):
     )
     async def publish_all(self, request: Request, selection: ActionSelection) -> None:
         self._publish(request, await selection.rows())
+
+    @action(name="count_books", text="Count the books", allow_empty_selection=True)
+    async def count_books(self, request: Request, pks: list[int]) -> str:
+        return f"{request.state.session.scalar(select(func.count()).select_from(Book))} books."
 
     @row_action(
         name="publish",
@@ -174,6 +178,12 @@ class BookView(ModelView):
 class AuthorView(ModelView):
     fields = ["id", "name", "email", "books"]
     row_actions_display_type = RowActionsDisplayType.ICON_LIST
+
+
+class TagView(ModelView):
+    fields = ["id", "name"]
+    row_actions_display_type = RowActionsDisplayType.INLINE_LINKS
+    show_goto_page = True
 
 
 class DemoAuth(AuthProvider):
@@ -254,11 +264,12 @@ async def dashboard(request: Request) -> ColumnWidget:
                         chart_callback=books_per_week,
                         chart_type="area",
                     ),
-                    StatWidget("Authors", count(select(func.count()).select_from(Author))),
+                    StatWidget("Authors", count(select(func.count()).select_from(Author)), link="author/list"),
                     StatWidget(
                         "Out of stock",
                         count(books.where(Book.in_stock.is_(False))),
                         description="Order soon",
+                        description_icon="lu lu-chart-line",
                         color="danger",
                     ),
                 ]
@@ -272,6 +283,10 @@ async def dashboard(request: Request) -> ColumnWidget:
     )
 
 
+def theme_from_environment() -> OatTheme:
+    return OatTheme(**{name: os.environ.get(name.upper()) for name in ("accent", "base", "radius")})
+
+
 def build_app(theme: BaseTheme | None = None, templates_dir: str = "templates") -> Starlette:
     add_demo_data()
     app = Starlette(routes=[Route("/", lambda request: RedirectResponse("/admin/"))])
@@ -279,7 +294,7 @@ def build_app(theme: BaseTheme | None = None, templates_dir: str = "templates") 
         engine,
         title="Oat Library",
         secret_key="only-for-this-demo",
-        theme=theme or OatTheme(**{name: os.environ.get(name.upper()) for name in ("accent", "base", "radius")}),
+        theme=theme or theme_from_environment(),
         templates_dir=templates_dir,
         i18n_config=I18nConfig(language_switcher=LANGUAGES),
         timezone_config=TimezoneConfig(timezone_switcher=["UTC", "Europe/Berlin", "Asia/Tokyo", "America/New_York"]),
@@ -292,7 +307,7 @@ def build_app(theme: BaseTheme | None = None, templates_dir: str = "templates") 
         DropDown(
             "People and tags",
             icon="lu lu-folder",
-            views=[AuthorView(Author, icon="fa fa-users"), ModelView(Tag, icon="lu lu-tag")],
+            views=[AuthorView(Author, icon="fa fa-users"), TagView(Tag, icon="lu lu-tag")],
         )
     )
     for view in gallery.views():

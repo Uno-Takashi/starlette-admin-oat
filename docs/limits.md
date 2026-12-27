@@ -24,7 +24,7 @@ These are the same with its own theme:
 
 - TinyMCE is loaded from cdn.jsdelivr.net, when a page has such a field.
 - The fields for dates have no translation into traditional Chinese. The browser reports a missing file.
-- axe finds six kinds of faults in the markup of lists, forms and widgets, such as fields of Select2 and flatpickr
-  without a name. The tests make sure that the theme adds none.
+- axe finds faults in the markup of lists, forms and widgets, such as fields of Select2 and flatpickr without a name.
+  The tests make sure that the theme adds none.
 
 Browsers older than those in [Installation](installation.md#requirements) are not supported.
