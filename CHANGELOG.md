@@ -38,6 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - A wrong number in a colour, a word that is no colour, `None` and other wrong types in `tokens` raise a `ThemeError`
 - The menus and dialogs of TinyMCE and of the JSON editor have the colours of the page
 - The button that closes a dialog or a message shows the keyboard focus
+- The current entry of the menu can be told in the contrast themes of a system
 
 ## 0.1.1 (2026-12-26)
 
