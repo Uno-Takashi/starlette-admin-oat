@@ -48,6 +48,11 @@
   .card-footer {
     padding: 0.75rem 1rem;
     border-block-start: 1px solid var(--tblr-border-color);
+
+    &.d-flex {
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+    }
   }
   .card-link:hover {
     background-color: var(--tblr-active-bg);
@@ -762,6 +767,8 @@
   }
   .pagination {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;

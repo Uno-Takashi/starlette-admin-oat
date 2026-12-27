@@ -21,6 +21,16 @@ def test_figures_share_a_row(goto):
         assert len({card.bounding_box()["y"] for card in cards.all()}) == 1, width
 
 
+def test_figures_have_room_on_a_phone(goto):
+    page = goto("widgets")
+    for width in (390, 320):
+        page.set_viewport_size({"width": width, "height": 800})
+        page.wait_for_timeout(500)
+        for card in page.locator(".row-cards > .col:has(.stat-chart)").all():
+            assert card.bounding_box()["width"] > 120, width
+            assert card.evaluate("(card) => card.querySelector('.card').scrollWidth <= card.clientWidth"), width
+
+
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_every_named_colour_can_be_read(goto, contrast, scheme):
     page = goto("widgets", scheme)
