@@ -185,6 +185,13 @@
     }
   }
 
+  /* Forced colours leave out the background of the current entry. */
+  @media (forced-colors: active) {
+    #sidebar a[aria-current="page"] {
+      border-inline-start: 0.25rem solid Highlight;
+    }
+  }
+
   /* ---- Titles: core writes heading and breadcrumbs in one row, Oat has the breadcrumbs above ---- */
   .page-header > .d-flex {
     flex-direction: column-reverse;

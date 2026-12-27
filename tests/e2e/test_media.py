@@ -90,3 +90,15 @@ def test_icons_and_switches_in_forced_colours(goto):
     switch.set_checked(False)
     page.mouse.move(0, 0)
     assert picture(switch) != on
+
+
+def test_the_current_entry_of_the_menu_in_forced_colours(goto):
+    page = goto("book/list")
+    page.emulate_media(forced_colors="active")
+    if not page.evaluate("matchMedia('(forced-colors: active)').matches"):
+        pytest.skip("This browser has no forced colours")
+    entry = page.locator("#sidebar a[aria-current=page]")
+    edge = {**entry.bounding_box(), "width": 4}
+    current = page.screenshot(clip=edge)
+    entry.evaluate("(entry) => entry.removeAttribute('aria-current')")
+    assert page.screenshot(clip=edge) != current
