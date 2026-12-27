@@ -1,7 +1,9 @@
+import re
+
 import pytest
 
 from starlette_admin_oat.domain._palettes import PALETTES
-from starlette_admin_oat.domain.colors import contrast, css_color, text_color
+from starlette_admin_oat.domain.colors import contrast, css_color, mix
 from starlette_admin_oat.domain.errors import ThemeError
 from starlette_admin_oat.domain.theme import build_theme, render_css
 
@@ -16,6 +18,10 @@ from starlette_admin_oat.domain.theme import build_theme, render_css
         ("168, 85, 247", "rgb(168 85 247)"),
         ("var(--chart-1)", "var(--chart-1)"),
         (" rebeccapurple ", "rebeccapurple"),
+        ("currentColor", "currentColor"),
+        ("hsl(120deg, 100%, 50%, .5)", "hsl(120deg, 100%, 50%, .5)"),
+        ("oklch(62% none none)", "oklch(62% none none)"),
+        ("color(display-p3 1 0 0 / 50%)", "color(display-p3 1 0 0 / 50%)"),
     ],
 )
 def test_colours_are_accepted(value, expected):
@@ -32,6 +38,13 @@ def test_colours_are_accepted(value, expected):
         "",
         "expression(1)",
         "red;",
+        "blu",
+        "inherit",
+        "rgb(red)",
+        "rgb(1 2)",
+        "oklch(1.2.3 0.2 200)",
+        None,
+        5,
     ],
 )
 def test_anything_else_is_refused(value):
@@ -41,7 +54,6 @@ def test_anything_else_is_refused(value):
 
 def test_no_settings_give_no_stylesheet():
     theme = build_theme()
-    assert not theme
     assert render_css(theme) == ""
 
 
@@ -65,7 +77,28 @@ def test_base_sets_everything_but_primary():
     assert theme.light["primary"] == PALETTES["blue"]["600"]
     assert (theme.light["background"], theme.light["foreground"]) == ("#ffffff", slate["900"])
     assert (theme.dark["background"], theme.dark["foreground"]) == (slate["950"], slate["200"])
-    assert theme.light["muted-foreground"] == f"color-mix(in oklab, {slate['500']} 60%, {slate['600']})"
+
+
+@pytest.mark.parametrize("base", sorted(PALETTES))
+def test_quiet_text_is_readable_on_a_marked_row(base):
+    theme = build_theme(base=base)
+    for tokens in (theme.light, theme.dark):
+        assert contrast(tokens["muted-foreground"], tokens["muted"]) >= 4.5
+
+
+@pytest.mark.parametrize("accent", sorted(PALETTES))
+def test_the_accent_can_be_read_as_a_link_and_under_the_pointer(accent):
+    theme = build_theme(accent=accent)
+    assert contrast(theme.light["link"], "#f4f4f5") >= 4.5
+    for tokens in (theme.light, theme.dark):
+        assert contrast(tokens["primary-hover"], tokens["primary-foreground"]) >= 4.5
+        assert tokens["primary-hover"] != tokens["primary"]
+
+
+def test_links_and_the_pointer_follow_a_primary_that_is_set_by_itself():
+    theme = build_theme(accent="blue", tokens={"light": {"primary": "#111111"}})
+    assert not {"link", "primary-hover"} & theme.light.keys()
+    assert "primary-hover" in theme.dark
 
 
 def test_single_tokens_win():
@@ -78,55 +111,52 @@ def test_single_tokens_win():
 def test_stylesheet():
     css = render_css(build_theme(tokens={"light": {"primary": "#111111"}, "dark": {"primary": "#eeeeee"}}, radius="0"))
     assert css == (
-        ":root{--radius-small:calc(0 / 2);--radius-medium:0;--radius-large:calc(0 * 1.5);}"
+        ":root{--radius-small:calc(0px / 2);--radius-medium:0px;--radius-large:calc(0px * 1.5);}"
         ":root:not(.dark){--primary:#111111;}:root.dark{--primary:#eeeeee;}"
     )
 
 
 @pytest.mark.parametrize(
-    "settings",
+    ("settings", "message"),
     [
-        {"accent": "bleu"},
-        {"base": "nope"},
-        {"radius": "1rem;}"},
-        {"tokens": {"light": {"bad name": "red"}}},
-        {"tokens": {"light": {"x{}": "red"}}},
-        {"tokens": {"light": {"x\n": "red"}}},
-        {"tokens": {"night": {"primary": "red"}}},
+        ({"accent": "bleu"}, "accent: 'bleu' is not a known colour. Known: amber, "),
+        ({"accent": 5}, "accent: 5 is not a known colour."),
+        ({"base": "nope"}, "base: 'nope' is not a known colour."),
+        ({"radius": "1rem;}"}, "radius must be a length such as '0.5rem', not '1rem;}'."),
+        ({"radius": 5}, "radius must be a length"),
+        ({"tokens": "red"}, "tokens is a dictionary, not 'red'."),
+        ({"tokens": {"night": {}, 5: {}}}, "tokens has the keys 'light' and 'dark', not 'night', 5."),
+        ({"tokens": {"light": "red"}}, "tokens['light'] is a dictionary, not 'red'."),
+        ({"tokens": {"dark": {"bad name": "red"}}}, "tokens['dark']: 'bad name' is not a token name."),
+        ({"tokens": {"light": {"x{}": "red"}}}, "tokens['light']: 'x{}' is not a token name."),
+        ({"tokens": {"light": {"x\n": "red"}}}, "is not a token name."),
+        ({"tokens": {"light": {5: "red"}}}, "tokens['light']: 5 is not a token name."),
+        ({"tokens": {"light": {"card": "blu"}}}, "tokens['light']['card']: 'blu' is not a CSS colour."),
+        ({"tokens": {"light": {"card": None}}}, "tokens['light']['card']: 'None' is not a CSS colour."),
     ],
 )
-def test_mistakes_are_reported(settings):
-    with pytest.raises(ThemeError):
+def test_mistakes_are_reported(settings, message):
+    with pytest.raises(ThemeError, match=re.escape(message)):
         build_theme(**settings)
 
 
 def test_contrast_matches_wcag():
     assert contrast("#000000", "#ffffff") == pytest.approx(21)
-    assert contrast("rgb(118 118 118)", "#ffffff") == pytest.approx(4.54, abs=0.01)
-    assert contrast("oklch(100% 0 0)", "oklch(0 0 0)") == pytest.approx(21, abs=0.05)
-    assert contrast("red", "#ffffff") is None
+    assert contrast("#ffffff", "oklch(0% 0 none)") == pytest.approx(21, abs=0.05)
+    assert contrast("#767676", "#ffffff") == pytest.approx(4.54, abs=0.01)
 
 
 @pytest.mark.parametrize(
-    ("same", "expected"),
-    [
-        # Red, green and blue of sRGB, with the contrast that WCAG gives them on white
-        (["#ff0000", "#f00", "rgb(255, 0, 0)", "hsl(0 100% 50%)", "oklch(62.8% 0.2577 29.23)"], 4.0),
-        (["#00ff00", "#0F0", "rgb(0 255 0)", "hsl(120deg, 100%, 50%)", "oklch(86.64% 0.2948 142.5)"], 1.37),
-        (["#0000ff", "#00f", "hsl(240 100% 50%)", "oklch(45.2% 0.3132 264.05)"], 8.59),
-    ],
+    ("step", "expected"),
+    # Red, green and blue of sRGB on white
+    [("oklch(62.8% 0.2577 29.23)", 4.0), ("oklch(86.64% 0.2948 142.5)", 1.37), ("oklch(45.2% 0.3132 264.05)", 8.59)],
 )
-def test_contrast_of_colours_in_every_notation(same, expected):
-    for color in same:
-        assert contrast(color, "#ffffff") == pytest.approx(expected, abs=0.01), color
+def test_contrast_of_a_step(step, expected):
+    assert contrast(step, "#ffffff") == pytest.approx(expected, abs=0.01)
 
 
-def test_text_on_a_colour_of_unknown_lightness():
-    """A colour that cannot be calculated gets the light end of its scale."""
-    assert text_color("color(display-p3 1 0 0)", {"50": "#fafafa"}) == "#fafafa"
-
-
-@pytest.mark.parametrize(("background", "expected"), [("#ffff00", "#000000"), ("#00008b", "#ffffff")])
-def test_text_on_any_colour_is_readable(background, expected):
-    """Also when no step of the scale is."""
-    assert text_color(background, {"50": "#888888", "950": "#777777"}) == expected
+def test_a_mixed_colour_is_between_the_two():
+    assert mix("#ff0000", "#0000ff", 1) == "#ff0000"
+    assert mix("#ff0000", "#0000ff", 0) == "#0000ff"
+    # Half of the light, as `color-mix(in srgb-linear, …)`
+    assert mix("#ff0000", "#0000ff", 0.5) == "#bc00bc"

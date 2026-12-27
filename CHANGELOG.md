@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 
 - The files of the theme are in a folder of their own, `static/starlette_admin_oat/`. A `css/theme.css` in the
   `static_dir` of an application does not replace the theme's any more
+- An error about an option says which one it is, such as `tokens['light']['card']: 'blu' is not a CSS colour.`
 
 ### Removed
 
@@ -34,6 +35,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - The box for all rows of a list shows when only some of them are selected
 - A boolean in the JSON editor has its checkbox
 - Buttons of a chart no longer lie over the top bar, and the block `page_footer` is below the content
+- With a light accent such as `lime` or `amber`, links can be read in the light scheme, and the text of a button under
+  the pointer with every accent
+- With a colour such as `yellow` as the base, quiet text can be read
+- A wrong number in a colour, a word that is no colour, `None` and other wrong types in `tokens` raise a `ThemeError`
 
 ## 0.1.1 (2026-12-26)
 

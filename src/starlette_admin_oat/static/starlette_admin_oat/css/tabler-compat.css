@@ -93,7 +93,7 @@
     --_fill: var(--tblr-primary);
     --_text: var(--tblr-primary-fg);
     --_line: transparent;
-    --_hover: color-mix(in srgb, var(--tblr-primary), var(--tblr-body-bg) 20%);
+    --_hover: var(--tblr-primary-hover, color-mix(in srgb, var(--tblr-primary), var(--tblr-body-bg) 20%));
   }
   .btn-secondary,
   .btn-light {

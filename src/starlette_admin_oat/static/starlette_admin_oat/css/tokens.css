@@ -1,5 +1,5 @@
-/* Tokens. First those that Oat does not have, from django-oat-admin; then Tabler's names for the tokens of this theme,
-   the only thing that `tabler-compat.css` and the stylesheets of core read. */
+/* Tokens. First those that Oat does not have; then Tabler's names for the tokens of this theme, the only thing that
+   `tabler-compat.css` and the stylesheets of core read. */
 @layer theme {
   :root {
     --muted-foreground: light-dark(#63636c, #a1a1aa);
@@ -7,6 +7,9 @@
     --success: light-dark(#007a30, #6cc070);
     --warning: light-dark(#955200, #f0a030);
     --info: light-dark(#1d5fbf, #7db4f5);
+    /* An accent that carries white text is too dark for text on a dark card. */
+    --link: light-dark(var(--primary), color-mix(in srgb, var(--primary) 65%, #fff));
+    --primary-hover: color-mix(in srgb, var(--primary), var(--background) 20%);
     --header-height: 3.5rem;
     --sidebar-width: 16rem;
   }
@@ -36,27 +39,16 @@
     --tblr-border-radius-lg: var(--radius-large);
     --tblr-focus-ring-color: rgb(from var(--ring) r g b / 0.25);
     --tblr-focus-border-color: var(--ring);
-    --tblr-link-color: light-dark(var(--primary), color-mix(in srgb, var(--primary) 65%, #fff));
+    --tblr-link-color: var(--link);
 
     --tblr-primary: var(--primary);
     --tblr-primary-fg: var(--primary-foreground);
+    --tblr-primary-hover: var(--primary-hover);
     --tblr-secondary: var(--muted-foreground);
     --tblr-success: var(--success);
     --tblr-warning: var(--warning);
     --tblr-danger: var(--danger);
     --tblr-info: var(--info);
-    --tblr-blue: light-dark(#1447e6, #51a2ff);
-    --tblr-azure: light-dark(#0069a8, #00bcff);
-    --tblr-indigo: light-dark(#432dd7, #7c86ff);
-    --tblr-purple: light-dark(#8200db, #c27aff);
-    --tblr-pink: light-dark(#c6005c, #fb64b6);
-    --tblr-red: light-dark(#c10007, #ff6467);
-    --tblr-orange: light-dark(#ca3500, #ff8904);
-    --tblr-yellow: light-dark(#a65f00, #fdc700);
-    --tblr-lime: light-dark(#497d00, #9ae600);
-    --tblr-green: light-dark(#008236, #05df72);
-    --tblr-teal: light-dark(#00786f, #00d5be);
-    --tblr-cyan: light-dark(#007595, #00d3f2);
 
     --tblr-font-weight-medium: var(--font-medium);
     --tblr-font-weight-bold: var(--font-semibold);
@@ -65,6 +57,36 @@
     --tblr-box-shadow-modal: var(--shadow-large);
     --tblr-table-hover-bg: var(--accent);
     --tblr-table-hover-color: var(--foreground);
+  }
+
+  /* Without `light-dark()`, for the same reason as the registered colours below. */
+  :root {
+    --tblr-blue: #1447e6;
+    --tblr-azure: #0069a8;
+    --tblr-indigo: #432dd7;
+    --tblr-purple: #8200db;
+    --tblr-pink: #c6005c;
+    --tblr-red: #c10007;
+    --tblr-orange: #ca3500;
+    --tblr-yellow: #a65f00;
+    --tblr-lime: #497d00;
+    --tblr-green: #008236;
+    --tblr-teal: #00786f;
+    --tblr-cyan: #007595;
+  }
+  :root.dark {
+    --tblr-blue: #51a2ff;
+    --tblr-azure: #00bcff;
+    --tblr-indigo: #7c86ff;
+    --tblr-purple: #c27aff;
+    --tblr-pink: #fb64b6;
+    --tblr-red: #ff6467;
+    --tblr-orange: #ff8904;
+    --tblr-yellow: #fdc700;
+    --tblr-lime: #9ae600;
+    --tblr-green: #05df72;
+    --tblr-teal: #00d5be;
+    --tblr-cyan: #00d3f2;
   }
 }
 
@@ -102,8 +124,7 @@
 }
 
 @layer base {
-  /* An accent that carries white text is too dark for text on a dark card. */
-  a {
+  a:is(*, :hover) {
     color: var(--tblr-link-color);
   }
 }
