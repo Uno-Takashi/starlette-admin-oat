@@ -53,6 +53,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - On paper, the text in TinyMCE is dark also when the page is
 - A text in the block `sidebar_footer` has the size and the edge of the menu
 - On a phone a screen reader no longer goes on into the page behind the open menu
+- A `badge` with a name of Tabler that has no colour here, such as `bg-secondary` or `bg-green`, can also be read with
+  `text-white`, and `text-white` on a background of your own is white in the dark scheme too
+- A link in a list shows the keyboard focus
+- In the contrast themes of a system, checkboxes, radio buttons and switches of an own page and the checkboxes in the
+  JSON editor show whether they are on
 
 ## 0.1.1 (2026-12-26)
 

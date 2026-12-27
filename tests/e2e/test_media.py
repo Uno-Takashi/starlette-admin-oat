@@ -114,6 +114,28 @@ def test_icons_and_switches_in_forced_colours(forced):
     assert picture(switch) != on
 
 
+@pytest.mark.parametrize("kind", ["type=checkbox", "type=radio", "type=checkbox role=switch"])
+def test_a_box_of_an_own_page_in_forced_colours(forced, kind):
+    page = forced("widgets")
+    page.locator("main").evaluate("(main, box) => main.insertAdjacentHTML('afterbegin', box)", f"<input {kind} id=own>")
+    box = page.locator("#own")
+    off = box.screenshot()
+    box.evaluate("(box) => { box.checked = true; }")
+    assert box.screenshot() != off
+
+
+def test_the_box_of_the_json_editor_in_forced_colours(forced):
+    page = forced(STATES["sample-text"].path)
+    STATES["sample-text"].act(page)
+    page.locator(".jsoneditor-expand-all").click()
+    box = page.locator(".jsoneditor input[type=checkbox]")
+    on = box.screenshot()
+    assert colours(page, on) > 1
+    box.click()
+    page.mouse.move(0, 0)
+    assert box.screenshot() != on
+
+
 def test_the_icons_of_the_json_editor_in_forced_colours(forced):
     page = forced(STATES["sample-text"].path)
     STATES["sample-text"].act(page)

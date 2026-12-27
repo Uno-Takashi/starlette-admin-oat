@@ -1068,6 +1068,15 @@
   .text-danger { color: var(--tblr-danger); }
   .text-info { color: var(--tblr-info); }
   .text-white, .text-primary-fg { color: var(--tblr-primary-fg); }
+  /* White on a colour of the application. With a name of Tabler, a badge keeps the text that can be read there: not every
+     name has a colour in a theme. */
+  .badge.text-white { color: var(--tblr-white); }
+  .badge:is(.text-white, .text-primary-fg):is(
+    .bg-primary, .bg-primary-lt, .bg-secondary, .bg-secondary-lt, .bg-success, .bg-info, .bg-warning, .bg-danger, .bg-blue,
+    .bg-light, .bg-dark, .text-bg-primary, .text-bg-secondary, .text-bg-success, .text-bg-info, .text-bg-warning,
+    .text-bg-danger, .text-bg-light, .text-bg-dark, .bg-azure, .bg-indigo, .bg-purple, .bg-pink, .bg-red, .bg-orange,
+    .bg-yellow, .bg-lime, .bg-green, .bg-teal, .bg-cyan
+  ) { color: revert-layer; }
   @media print {
     .d-print-none { display: none !important; }
   }

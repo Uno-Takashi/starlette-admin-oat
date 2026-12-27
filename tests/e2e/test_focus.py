@@ -3,7 +3,10 @@
 import pytest
 from states import STATES
 
-CONTROLS = "a:not(.skip-link), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
+# Core's viewer for JSON hides the focus of `.json-toggle`.
+CONTROLS = (
+    "a:not(.skip-link, .json-toggle), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
+)
 # The first control of each kind, such as `div.btn-list > button.btn.btn-ghost`
 KINDS = """(controls) => {
     const kinds = new Map();
@@ -25,7 +28,9 @@ PLACE = """(control) => {
 
 
 @pytest.mark.parametrize("forced_colours", ["none", "active"])
-@pytest.mark.parametrize("state", ["login", "list", "import", "edit", "sample-edit", "sample-text", "detail"])
+@pytest.mark.parametrize(
+    "state", ["login", "list", "list-samples", "import", "edit", "sample-edit", "sample-text", "detail"]
+)
 def test_the_focus_of_every_control_can_be_seen(goto, server, state, forced_colours):
     page = goto()
     page.emulate_media(forced_colors=forced_colours)
@@ -40,7 +45,9 @@ def test_the_focus_of_every_control_can_be_seen(goto, server, state, forced_colo
         act(page)
         page.wait_for_timeout(300)
     scope = "#modal-import" if state == "import" else "body"
-    page.add_style_tag(content="* { caret-color: transparent !important; transition: none !important; }")
+    page.add_style_tag(
+        content="* { caret-color: transparent !important; transition: none !important; } .tooltip { display: none; }"
+    )
     controls = page.locator(scope).locator(CONTROLS)
     kinds = controls.evaluate_all(KINDS)
     assert kinds
