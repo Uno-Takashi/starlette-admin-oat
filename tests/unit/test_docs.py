@@ -88,11 +88,9 @@ def test_every_stylesheet_is_described():
 
 def test_the_contract_is_complete():
     contract = (ROOT / "specs/001-oat-theme/contracts/public-api.md").read_text(encoding="utf-8")
-    [names] = re.findall(r"^\| `starlette_admin_oat` \| (.+) \|$", contract, re.MULTILINE)
+    assert re.findall(r"^\| `(\w+)` \|", contract, re.MULTILINE) == options()
     # `OatConfig` is what the templates read.
-    assert {*re.findall(r"`(\w+)`", names), "OatConfig"} == set(starlette_admin_oat.__all__)
-    [described] = re.findall(r"^`OatTheme` options: (.+)\.$", contract, re.MULTILINE)
-    assert re.findall(r"`(\w+)`", described) == options()
+    assert {*re.findall(r"\b(Oat[A-Z]\w+|ThemeError)\b", contract), "OatConfig"} == set(starlette_admin_oat.__all__)
 
 
 def test_the_versions_are_the_same_everywhere():

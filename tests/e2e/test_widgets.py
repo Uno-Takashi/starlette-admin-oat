@@ -40,7 +40,7 @@ def test_every_named_colour_can_be_read(goto, contrast, scheme):
     for name in TEXTS.split():
         text = page.locator(f"p.text-{name}")
         assert contrast(text) >= 4.5, name
-        # Oat's own primary colour is the one of its text.
+        # The primary colour can be the one of the text.
         assert name == "primary" or text.evaluate(look) != plain, name
     plain = page.locator("button.btn").first.evaluate(look)
     for name in BUTTONS.split():

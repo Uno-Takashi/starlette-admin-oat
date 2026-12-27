@@ -1,23 +1,34 @@
 # Contract: Public API
 
-Anything not listed here is internal and may change.
+Anything that is not listed here is internal and may change.
 
-## Python
+## `starlette_admin_oat.OatTheme`
 
-| Module | Names |
-|---|---|
-| `starlette_admin_oat` | `OatTheme`, `OatIcons`, `OatClasses`, `ThemeError` |
+All options are keywords and optional. Without any, the theme has Oat's own colours.
 
-`OatTheme` options: `accent`, `base`, `radius`, `tokens`, `color_scheme`.
+| Option | Type | Meaning |
+|---|---|---|
+| `accent` | `str` | A colour of Tailwind for buttons, links and focus rings |
+| `base` | `str` | A colour of Tailwind for backgrounds, text and borders |
+| `radius` | `str` | Corners as a CSS length |
+| `tokens` | `{"light": {...}, "dark": {...}}` | Single tokens of Oat by name, such as `{"light": {"primary": "#0f766e"}}` |
+| `color_scheme` | `"auto"`, `"light"`, `"dark"` | `"auto"` lets each user choose |
+
+A value that cannot be used raises `ThemeError`, a `ValueError`.
+
+`OatClasses` and `OatIcons` are the class map and the icon set, for subclasses. `get_class_map()` and `get_icon_set()`
+return them.
 
 ## Templates
 
-The names of the blocks are those of starlette-admin. A template of an application can extend `@theme/layout.html`,
-`@theme/login.html` and `@theme/base.html`.
+The blocks of core's `base.html`, `layout.html` and `login.html` keep their names and their purpose. A template of an
+application can extend `@theme/base.html`, `@theme/layout.html` and `@theme/login.html`.
 
-## Stylesheets
+## Icons
 
-- The tokens of Oat by name, as listed in `docs/options.md`.
-- The names of the icons in `frontend/icons.txt`, as `lu lu-NAME`.
+`lu lu-NAME` for the names in `frontend/icons.txt`. The classes of Font Awesome that core brings along keep working.
 
-The variables `--tblr-*` and the compat stylesheets are not part of this contract yet.
+## Tokens
+
+The tokens that `docs/options.md` lists, as an option and as variables such as `var(--primary)` in the stylesheet of an
+application. The variables `--tblr-*` and the stylesheets themselves are internal.

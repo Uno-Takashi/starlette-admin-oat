@@ -41,7 +41,7 @@ component. The stylesheets of the widgets are in no layer, so the rules for them
 
 A theme on another library takes the two files as they are and writes its own map. Tests keep this up: no other
 variable may be read, every one that is read without a fallback has to be in the map, and no colour is written down in the
-two files. They are not part of the public interface yet, so copy them at a version.
+two files. They are not part of the public interface, so copy them at a version.
 
 The same two files are in [starlette-admin-basecoat](https://github.com/Uno-Takashi/starlette-admin-basecoat) and
 [starlette-admin-beercss](https://github.com/Uno-Takashi/starlette-admin-beercss), so a change of one belongs into all of them.

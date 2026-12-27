@@ -10,14 +10,6 @@ metadata:
 The steps are those of "A release" in `docs/development.md`. **A version on PyPI can never be replaced**, so **ask** before §4
 and stop when anything is unclear. Commands run in the Dev Container.
 
-## Before the first release
-
-Skip this once <https://pypi.org/project/starlette-admin-oat/> exists. Only the owner of the accounts can do these steps, so list them and
-**ask** whether they are done:
-
-- PyPI has a pending publisher for the project, as "A release" describes. The name is still free.
-- `README.md` no longer says "Not released yet" and installs with `pip install starlette-admin-oat`. This belongs to the pull request of §2.
-
 ## 1. Choose the version
 
 ```bash
@@ -26,7 +18,7 @@ git log --oneline --first-parent "$(git describe --tags --abbrev=0 2>/dev/null |
 ```
 
 [Semantic Versioning](https://semver.org/). The public interface is
-`specs/001-oat-theme/contracts/public-api.md`, and also the names of icons and of the template blocks.
+`specs/001-oat-theme/contracts/public-api.md`.
 
 | Change | Version |
 |---|---|

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Done
 
 **Input**: User description: "A theme for starlette-admin (1.0.5 or newer) in the design of Oat UI. Own shell and login,
 keep Tabler's JavaScript, drop Tabler's CSS, Oat's CSS plus compat stylesheets that are written only against `--tblr-*`

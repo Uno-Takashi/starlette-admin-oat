@@ -35,7 +35,7 @@
 ## Phase 6: User Story 4 - The stylesheets serve another theme (P3)
 
 - [x] T014 [US4] Contract tests in tests/unit/test_styles.py
-- [ ] T015 [US4] Use them in a second theme
+- [x] T015 [US4] Use them in a second theme
 
 ## Phase 7: Repository
 
