@@ -97,7 +97,7 @@ def goto(watched: Page, server: str) -> Callable[..., Page]:
 
 # How well the text of an element can be read on everything that is behind it, as WCAG computes it
 CONTRAST = """(element, part) => {
-    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const context = (window.paper ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true }));
     const paint = (color) => {
         context.fillStyle = color;
         context.fillRect(0, 0, 1, 1);
@@ -119,3 +119,8 @@ CONTRAST = """(element, part) => {
 def contrast() -> Callable[..., float]:
     """`contrast(locator)`, or `contrast(locator, "::placeholder")` for a part of it."""
     return lambda locator, part=None: locator.evaluate(CONTRAST, part)
+
+
+@pytest.fixture
+def contrast_script() -> str:
+    return CONTRAST

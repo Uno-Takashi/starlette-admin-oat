@@ -1,31 +1,30 @@
 """Colours: how CSS writes them, and how well one can be read on another."""
 
-import colorsys
 import math
 import re
 from collections.abc import Mapping
 from typing import TypeAlias
 
+from ._css_names import COLOR_NAMES
 from .errors import ThemeError
 
 READABLE = 4.5
 """The contrast that WCAG asks for."""
 
+_NUMBER = r"(?:[+-]?\d*\.?\d+(?:e[+-]?\d+)?(?:%|deg|g?rad|turn)?|none)"
 _FUNCTION_COLOR = re.compile(
-    r"(?:oklch|oklab|lch|lab|hsl|hsla|hwb|rgb|rgba|color)\([a-z0-9.,%/+\s-]+\)\Z", re.IGNORECASE
+    r"(?:(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|color\(\s*[a-z][a-z0-9-]*\s)"
+    rf"\s*{_NUMBER}(?:(?:\s+|\s*,\s*){_NUMBER}){{2}}(?:\s*[,/]\s*{_NUMBER})?\s*\)\Z",
+    re.IGNORECASE,
 )
 _HEX_COLOR = re.compile(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\Z", re.IGNORECASE)
 _REFERENCE = re.compile(r"var\(--[a-z0-9-]+\)\Z", re.IGNORECASE)
-_NAME = re.compile(r"[a-z]+\Z", re.IGNORECASE)
 _CHANNELS = re.compile(r"\d{1,3}[\s,]+\d{1,3}[\s,]+\d{1,3}\Z")
+# A step of a palette. A grey has no hue.
+_STEP = re.compile(r"oklch\(([\d.]+)% ([\d.]+) ([\d.]+|none)\)\Z")
 
-_OKLCH = re.compile(r"oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*\)\Z")
-_HSL = re.compile(r"hsl\(\s*(\d*\.?\d+)(?:deg)?[\s,]+(\d*\.?\d+)%[\s,]+(\d*\.?\d+)%\s*\)\Z")
-_RGB = re.compile(r"rgb\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)\s*\)\Z")
-_OPAQUE_HEX = re.compile(r"#([0-9a-f]{3}|[0-9a-f]{6})\Z", re.IGNORECASE)
-
-Channels: TypeAlias = tuple[float, float, float]
-"""Red, green and blue from 0 to 1."""
+Channels: TypeAlias = tuple[float, ...]
+"""Red, green and blue in linear light, from 0 to 1."""
 
 
 def css_color(value: object) -> str:
@@ -33,65 +32,46 @@ def css_color(value: object) -> str:
     text = str(value).strip()
     if _CHANNELS.match(text):
         return f"rgb({' '.join(re.split(r'[ ,]+', text))})"
-    if any(p.match(text) for p in (_FUNCTION_COLOR, _HEX_COLOR, _REFERENCE, _NAME)):
+    if text.lower() in COLOR_NAMES or any(p.match(text) for p in (_FUNCTION_COLOR, _HEX_COLOR, _REFERENCE)):
         return text
     raise ThemeError(f"{text!r} is not a CSS colour.")
 
 
-def contrast(first: str, second: str) -> float | None:
-    """The WCAG contrast ratio of two colours, or `None` if a notation is not understood."""
-    a, b = _luminance(first), _luminance(second)
-    if a is None or b is None:
-        return None
-    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+def contrast(first: str, second: str) -> float:
+    """The WCAG contrast ratio of two colours: steps of a palette, or `#rrggbb`."""
+    darker, lighter = sorted((_luminance(first), _luminance(second)))
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def mix(first: str, second: str, share: float) -> str:
+    """The first colour with this share, the second one with the rest."""
+    linear = (share * a + (1 - share) * b for a, b in zip(_linear(first), _linear(second), strict=True))
+    srgb = (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055 for v in linear)
+    return "#" + "".join(f"{round(255 * v):02x}" for v in srgb)
 
 
 def text_color(background: str, scale: Mapping[str, str]) -> str:
-    """The lightest or darkest step of the scale if that is readable on `background`.
+    """The lightest or darkest step of the scale. Where neither can be read well enough, white or black."""
 
-    Otherwise white or black: one of the two always reaches the contrast that WCAG asks for.
-    """
+    def best(*colors: str) -> str:
+        return max(colors, key=lambda color: contrast(background, color))
 
-    def best(candidates: tuple[str, str]) -> tuple[float, str]:
-        return max((contrast(background, candidate) or 0, candidate) for candidate in candidates)
-
-    if _luminance(background) is None:
-        return scale.get("50", "#ffffff")
-    ratio, choice = best((scale.get("50", "#ffffff"), scale.get("950", "#000000")))
-    return choice if ratio >= READABLE else best(("#ffffff", "#000000"))[1]
+    step = best(scale["50"], scale["950"])
+    return step if contrast(background, step) >= READABLE else best("#ffffff", "#000000")
 
 
-def _luminance(color: str) -> float | None:
-    """Relative luminance (WCAG) of the notations that scales use; `None` for others."""
-    channels = _linear_from_oklch(color)
-    if channels is None and (srgb := _srgb(color)):
-        channels = tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in srgb)
-    if channels is None:
-        return None
-    red, green, blue = channels
+def _luminance(color: str) -> float:
+    red, green, blue = _linear(color)
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
-def _srgb(color: str) -> Channels | None:
-    if match := _OPAQUE_HEX.match(color):
-        size = len(match[1]) // 3
-        digits = (match[1][i * size : (i + 1) * size] * (3 - size) for i in range(3))
-        return tuple(int(pair, 16) / 255 for pair in digits)
-    if match := _RGB.match(color):
-        return tuple(int(v) / 255 for v in match.groups())
-    if match := _HSL.match(color):
-        hue, saturation, lightness = (float(v) for v in match.groups())
-        return colorsys.hls_to_rgb(hue / 360, min(lightness, 100) / 100, min(saturation, 100) / 100)
-    return None
-
-
-def _linear_from_oklch(color: str) -> Channels | None:
-    """Linear channels, cut off at the edges of sRGB. The matrices are those of the definition of Oklab."""
-    if not (match := _OKLCH.match(color.replace("none", "0"))):
-        return None
-    lightness = float(match[1]) / (100 if match[2] else 1)
-    chroma = float(match[3]) * (0.004 if match[4] else 1)
-    hue = math.radians(float(match[5]))
+def _linear(color: str) -> Channels:
+    """Cut off at the edges of sRGB. The matrices are those of the definition of Oklab."""
+    if not (step := _STEP.match(color)):
+        srgb = (int(color[place : place + 2], 16) / 255 for place in (1, 3, 5))
+        return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in srgb)
+    lightness, chroma = float(step[1]) / 100, float(step[2])
+    hue = 0 if step[3] == "none" else math.radians(float(step[3]))
     a, b = chroma * math.cos(hue), chroma * math.sin(hue)
     long = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
     medium = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3

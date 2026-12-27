@@ -57,7 +57,7 @@ theme = OatTheme(accent="teal", base="slate", radius="0.5rem")
 | **Shell** | A sidebar that folds, a drawer on phones, menus for the user, the language, the time zone and the colours |
 | **Fields** | All fields of starlette-admin, with Select2, flatpickr, TinyMCE and the JSON editor in the same style |
 | **Dashboards** | All widgets of starlette-admin, such as figures, tables, tabs and charts |
-| **Colours** | The 26 colours of Tailwind CSS by name, or single tokens. Text on an accent is always readable |
+| **Colours** | The 26 colours of Tailwind CSS by name, with text that can be read on them. Or single tokens |
 | **Icons** | [Lucide](https://lucide.dev/), as `lu lu-NAME` also for your views. Font Awesome still works |
 
 ![A dashboard](docs/images/dashboard.png)

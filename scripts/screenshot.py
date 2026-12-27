@@ -52,7 +52,7 @@ def select2(page: Page) -> None:
 
 
 def calendar(page: Page) -> None:
-    page.locator("#published_on ~ input, input#published_on").last.click()
+    page.click("#published_on ~ input")
 
 
 def invalid(page: Page) -> None:

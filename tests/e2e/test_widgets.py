@@ -1,5 +1,7 @@
 """Dashboards: cards with figures, charts, and the colours that the documentation of starlette-admin names."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -44,6 +46,8 @@ def test_every_named_colour_can_be_read(goto, contrast, scheme):
     for name in BUTTONS.split():
         button = page.locator(f"button.btn-{name}")
         assert contrast(button) >= 4.5, name
+        button.hover()
+        assert contrast(button) >= 4.5, f"{name} under the pointer"
         assert "primary" in name or button.evaluate(look) != plain, name
 
 
@@ -53,13 +57,23 @@ def test_a_small_chart_has_the_colour_of_its_text(goto):
     line = card.locator(".apexcharts-area[stroke]:not([stroke=none])")
     area = card.locator(".apexcharts-area[fill]:not([fill=none])")
     text = "element => getComputedStyle(element).color"
-    for scheme in ("light", "dark"):
-        page.emulate_media(color_scheme=scheme)
-        expect(page.locator("html")).to_have_attribute("data-bs-theme", scheme)
+    for scheme in ("Light", "Dark"):
+        page.get_by_role("button", name="Colour scheme").click()
+        page.get_by_role("button", name=scheme).click()
         color = card.locator(".text-azure").evaluate(text)
         expect(line).to_have_css("stroke", color)
         # `color(srgb 0 0.4 0.6 / 0.16)`
         assert area.evaluate("path => getComputedStyle(path).fill").endswith("/ 0.16)")
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_script_for_charts_can_read_the_colours(goto, scheme):
+    """It makes the area below a line paler, which it can do with these notations only."""
+    page = goto("widgets", scheme)
+    names = TEXTS.split()[6:]
+    read = "names => names.map((name) => getComputedStyle(document.documentElement).getPropertyValue(`--tblr-${name}`))"
+    values = page.evaluate(read, names)
+    assert [value for value in values if not re.fullmatch(r"#\w{6}|rgb.*", value.strip())] == []
 
 
 def test_the_titles_of_a_dark_chart(goto):
@@ -72,12 +86,11 @@ def test_the_titles_of_a_dark_chart(goto):
 def test_nothing_lies_over_the_top_bar(goto):
     page = goto("widgets")
     page.set_viewport_size({"width": 1280, "height": 400})
-    tool = page.locator(".apexcharts-toolbar").first
-    expect(tool).to_be_visible()
-    page.evaluate(
-        "tool => scrollBy({ top: tool.getBoundingClientRect().y - 20, behavior: 'instant' })", tool.element_handle()
-    )
-    box = tool.bounding_box()
-    assert 0 < box["y"] < 40
-    on_top = "([x, y]) => document.elementFromPoint(x, y).closest('.apexcharts-canvas') === null"
-    assert page.evaluate(on_top, [box["x"] + box["width"] - 5, box["y"] + 5])
+    # A chart is drawn again when its width changes, so the tool is looked up every time.
+    page.wait_for_function("""() => {
+        const tool = document.querySelector('.apexcharts-toolbar');
+        if (!tool) return false;
+        scrollBy({ top: tool.getBoundingClientRect().y - 20, behavior: 'instant' });
+        const { right, y } = tool.getBoundingClientRect();
+        return y > 0 && y < 40 && !document.elementFromPoint(right - 5, y + 5).closest('.apexcharts-canvas');
+    }""")
