@@ -58,7 +58,10 @@ def test_errors_are_at_their_fields(goto):
     page = goto("sample/create")
     page.evaluate("document.querySelectorAll('form').forEach(form => form.noValidate = true)")
     page.get_by_role("button", name="Save", exact=True).click()
-    expect(page.locator(".is-invalid").first).to_be_visible()
+    wrong, right = page.locator(".form-control.is-invalid").first, page.locator(".form-control:not(.is-invalid)").first
+    expect(wrong).to_be_visible()
+    border = "field => getComputedStyle(field).borderColor"
+    assert wrong.evaluate(border) != right.evaluate(border)
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
