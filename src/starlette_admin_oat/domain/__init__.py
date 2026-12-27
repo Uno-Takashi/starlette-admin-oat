@@ -1,1 +1,1 @@
-"""Theme settings, colours and tokens in plain Python. Shared with django-oat-admin."""
+"""What the options of the theme mean. Nothing here knows Starlette."""
