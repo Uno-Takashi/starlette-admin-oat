@@ -196,7 +196,7 @@
     }
   }
 
-  /* Forced colours leave out backgrounds: what is current, the arrow of a group and the focus of a field. */
+  /* Forced colours leave out backgrounds: what is current, on or off, the arrow of a group and the focus of a field. */
   @media (forced-colors: active) {
     #sidebar a[aria-current="page"] {
       border-inline-start: 0.25rem solid Highlight;
@@ -206,6 +206,19 @@
       background-color: Highlight;
       outline-color: Highlight;
       forced-color-adjust: none;
+    }
+    /* Those with `.form-check-input` are in `tabler-compat.css`. */
+    input:is([type="checkbox"], [type="radio"]) {
+      appearance: auto;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+    input[role="switch"] {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
     }
     #sidebar summary::after {
       background-color: CanvasText;

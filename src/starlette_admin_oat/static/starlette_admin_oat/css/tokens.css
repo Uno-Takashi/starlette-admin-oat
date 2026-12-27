@@ -43,6 +43,7 @@
 
     --tblr-primary: var(--primary);
     --tblr-primary-fg: var(--primary-foreground);
+    --tblr-white: #fff;
     --tblr-primary-hover: var(--primary-hover);
     --tblr-secondary: var(--muted-foreground);
     --tblr-success: var(--success);

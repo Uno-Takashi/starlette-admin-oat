@@ -21,9 +21,23 @@ OTHERS += [
 ]
 BADGES = ["bg-primary", "bg-primary-lt", "text-bg-primary"]
 # Names of Tabler that have no colour in the theme
-BADGES += [f"{kind}-{name}" for kind in ("bg", "text-bg") for name in ("secondary", "light", "dark")]
-BADGES += ["bg-secondary-lt"]
-BADGES += [f"bg-{name}" for name in "blue azure indigo purple pink red orange yellow lime green teal cyan".split()]
+OTHER_BADGES = [
+    "secondary",
+    "light",
+    "dark",
+    "blue",
+    "azure",
+    "indigo",
+    "purple",
+    "pink",
+    "red",
+    "orange",
+    "yellow",
+    "lime",
+]
+OTHER_BADGES += ["green", "teal", "cyan"]
+BADGES += [*(f"bg-{name}" for name in OTHER_BADGES), "bg-secondary-lt"]
+BADGES += ["text-bg-secondary", "text-bg-light", "text-bg-dark"]
 MEANINGS = [f"{kind}-{name}" for kind in ("bg", "text-bg") for name in ("success", "info", "warning", "danger")]
 # People also add a class for the text, as the look of starlette-admin needs it.
 MARKUP = [" ".join(["badge", *names]).strip() for names in product(BADGES + MEANINGS, ["", "text-white", "text-dark"])]
@@ -32,7 +46,8 @@ SAMPLE = f"""<div class="card"><div class="card-body">
     <p><a href="#sample">Link</a> <span class="badge">Text</span></p>
     <p>{"".join(f'<span class="{names}">Text</span> ' for names in MARKUP)}</p>
     <style>.own {{ background: #900; }}</style>
-    <p><span class="badge text-white own">Text</span> <span class="badge text-white" style="background: #900">Text</span></p>
+    <p><span class="badge text-white own">Text</span></p>
+    <p><span class="badge text-white" style="background: #900">Text</span></p>
     <p class="bg-danger text-white">Text</p>
     <p class="text-primary">Text</p><p class="text-muted">Text</p>
     <table class="table table-hover"><tbody><tr>

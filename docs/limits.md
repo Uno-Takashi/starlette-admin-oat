@@ -14,6 +14,7 @@
 | Not included | Instead |
 |---|---|
 | Class names of Tabler and Bootstrap that starlette-admin does not use itself | Plain HTML has Oat's style. For more, add an own stylesheet |
+| A colour for every name of Tabler on a `badge` | `primary`, `success`, `info`, `warning` and `danger` have one, after `bg-` and after `text-bg-`. The others, such as `bg-green`, are shown as a grey badge |
 | Styles for plugins | They work with the general styles as far as they use the class names of starlette-admin. None was tested |
 | Languages that are written from right to left | starlette-admin has none and never sets `dir`. Not tested |
 | A strict Content Security Policy | starlette-admin itself has scripts and styles in its pages |

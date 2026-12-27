@@ -4,7 +4,9 @@ import pytest
 from states import STATES
 
 # Core's viewer for JSON hides the focus of `.json-toggle`.
-CONTROLS = "a:not(.skip-link, .json-toggle), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
+CONTROLS = (
+    "a:not(.skip-link, .json-toggle), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
+)
 # The first control of each kind, such as `div.btn-list > button.btn.btn-ghost`
 KINDS = """(controls) => {
     const kinds = new Map();
@@ -26,7 +28,9 @@ PLACE = """(control) => {
 
 
 @pytest.mark.parametrize("forced_colours", ["none", "active"])
-@pytest.mark.parametrize("state", ["login", "list", "list-samples", "import", "edit", "sample-edit", "sample-text", "detail"])
+@pytest.mark.parametrize(
+    "state", ["login", "list", "list-samples", "import", "edit", "sample-edit", "sample-text", "detail"]
+)
 def test_the_focus_of_every_control_can_be_seen(goto, server, state, forced_colours):
     page = goto()
     page.emulate_media(forced_colors=forced_colours)
