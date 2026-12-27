@@ -96,14 +96,26 @@ def test_a_fixed_colour_scheme(goto, theme, system):
     assert (page.evaluate(background) < 128) == (theme.config.color_scheme == "dark")
 
 
-@pytest.mark.parametrize(
-    "theme", [OatTheme(accent="teal", radius="0.75rem", tokens={"light": {"card": "#fedcba"}})], ids=["options"]
+OPTIONS = OatTheme(
+    accent="teal",
+    radius="0.75rem",
+    tokens={"light": {"card": "#fedcba"}, "dark": {"card": "#654321"}},
 )
-def test_options_change_the_page(goto, theme):
-    page = goto("book/create")
-    expect(page.locator(".btn-primary").first).to_have_css("background-color", re.compile(r"oklch\(0\.6 0\.118 184\.7"))
+
+
+@pytest.mark.parametrize("theme", [OPTIONS], ids=["options"])
+@pytest.mark.parametrize(
+    ("scheme", "accent", "card"),
+    [
+        ("light", r"oklch\(0\.6 0\.118 184\.7", "rgb(254, 220, 186)"),
+        ("dark", r"oklch\(0\.704 0\.14 182\.5", "rgb(101, 67, 33)"),
+    ],
+)
+def test_options_change_the_page(goto, theme, scheme, accent, card):
+    page = goto("book/create", scheme)
+    expect(page.locator(".btn-primary").first).to_have_css("background-color", re.compile(accent))
+    expect(page.locator("main .card").first).to_have_css("background-color", card)
     expect(page.locator("#title")).to_have_css("border-radius", "12px")
-    expect(page.locator("main .card").first).to_have_css("background-color", "rgb(254, 220, 186)")
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])

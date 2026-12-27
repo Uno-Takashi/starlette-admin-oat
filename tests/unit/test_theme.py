@@ -57,11 +57,37 @@ def test_no_settings_give_no_stylesheet():
     assert render_css(theme) == ""
 
 
-def test_accent_sets_primary_in_both_modes():
-    theme = build_theme(accent="blue")
-    assert theme.light["primary"] == PALETTES["blue"]["600"]
-    assert theme.dark["primary"] == PALETTES["blue"]["500"]
-    assert theme.light["ring"] == theme.light["primary"]
+# Token, light, dark
+BLUE_ON_SLATE = """
+background #ffffff slate-950
+foreground slate-900 slate-200
+card #ffffff slate-900
+card-foreground slate-900 slate-200
+secondary slate-100 slate-800
+secondary-foreground slate-900 slate-50
+muted slate-100 slate-800
+muted-foreground #586982 slate-400
+faint slate-50 slate-900
+faint-foreground slate-400 slate-500
+accent slate-100 slate-800
+border slate-200 slate-800
+input slate-300 slate-700
+ring blue-600 blue-500
+primary blue-600 blue-500
+primary-foreground blue-50 #000000
+primary-hover blue-700 blue-400
+link blue-600 blue-400
+"""
+
+
+def test_an_update_does_not_change_the_colours_of_an_application():
+    theme = build_theme(accent="blue", base="slate")
+    names = {value: f"{name}-{step}" for name in ("blue", "slate") for step, value in PALETTES[name].items()}
+    rows = [
+        f"{token} {names.get(light, light)} {names.get(theme.dark[token], theme.dark[token])}"
+        for token, light in theme.light.items()
+    ]
+    assert rows == BLUE_ON_SLATE.split("\n")[1:-1]
 
 
 @pytest.mark.parametrize("accent", sorted(PALETTES))
@@ -90,6 +116,7 @@ def test_quiet_text_is_readable_on_a_marked_row(base):
 def test_the_accent_can_be_read_as_a_link_and_under_the_pointer(accent):
     theme = build_theme(accent=accent)
     assert contrast(theme.light["link"], "#f4f4f5") >= 4.5
+    assert contrast(theme.dark["link"], "#27272a") >= 4.5
     for tokens in (theme.light, theme.dark):
         assert contrast(tokens["primary-hover"], tokens["primary-foreground"]) >= 4.5
         assert tokens["primary-hover"] != tokens["primary"]
