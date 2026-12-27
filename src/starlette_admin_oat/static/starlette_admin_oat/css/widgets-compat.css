@@ -219,7 +219,7 @@ div.jsoneditor.jsoneditor {
     background-color: oklch(from var(--tblr-bg-surface) 0.35 c h);
     border-color: transparent;
   }
-  :is(.jsoneditor-tree, .jsoneditor-text, .jsoneditor-preview, .jsoneditor-frame, .jsoneditor-search input) {
+  :is(div.jsoneditor-tree, textarea.jsoneditor-text, .jsoneditor-preview, .jsoneditor-frame, .jsoneditor-search input) {
     color: var(--tblr-body-color);
     background-color: var(--tblr-bg-forms);
   }
@@ -273,6 +273,7 @@ div.jsoneditor.jsoneditor {
     border-color: var(--tblr-border-color);
 
     button {
+      justify-content: start;
       color: var(--tblr-body-color);
 
       &:is(:hover, :focus, .jsoneditor-selected) {
@@ -280,6 +281,9 @@ div.jsoneditor.jsoneditor {
         background-color: var(--tblr-active-bg);
       }
     }
+  }
+  .jsoneditor-contextmenu :is(.jsoneditor-separator, .jsoneditor-expand) {
+    border-color: var(--tblr-border-color);
   }
   /* The mode "code" is the editor Ace. */
   .ace-jsoneditor.ace_editor :is(.ace_scroller, .ace_gutter, .ace_text-layer, .ace_variable, .ace_operator) {
@@ -305,6 +309,64 @@ div.jsoneditor.jsoneditor {
     .ace_constant {
       color: var(--tblr-info);
     }
+  }
+}
+
+/* ---- The dialogs of the JSON editor are at the end of the page. The background is in their `style`. ---- */
+.jsoneditor-modal.jsoneditor-modal {
+  color: var(--tblr-body-color);
+  background-color: var(--tblr-bg-surface) !important;
+
+  /* The title is placed at the edge of the dialog. */
+  .pico-modal-contents {
+    position: static;
+  }
+  .pico-modal-header {
+    font-family: inherit;
+    color: var(--tblr-body-color);
+    background: var(--tblr-bg-surface-secondary);
+  }
+  .pico-close {
+    color: var(--tblr-body-color);
+  }
+  :is(tr, td, th) {
+    color: inherit;
+    background: none;
+    border: 0;
+  }
+  .jsoneditor-jmespath-label {
+    color: inherit;
+  }
+  a {
+    color: var(--tblr-link-color);
+    text-decoration: underline;
+  }
+  input,
+  select,
+  textarea,
+  #query,
+  .selectr-selected,
+  .selectr-options-container,
+  .selectr-input {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-forms);
+    border-color: var(--tblr-border-color-active);
+  }
+  .selectr-placeholder,
+  ::placeholder {
+    color: var(--tblr-secondary-color);
+    opacity: 1;
+  }
+  .jsoneditor-button-group.jsoneditor-button-group-value-asc input.jsoneditor-button-asc,
+  .jsoneditor-button-group.jsoneditor-button-group-value-desc input.jsoneditor-button-desc,
+  .selectr-tag {
+    color: var(--tblr-primary-fg);
+    background-color: var(--tblr-primary);
+    border-color: var(--tblr-primary);
+  }
+  .selectr-option:is(.active, .selected) {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-active-bg);
   }
 }
 
@@ -355,7 +417,8 @@ div.jsoneditor.jsoneditor {
   border: 1px solid var(--tblr-border-color-active);
   border-radius: var(--tblr-border-radius);
 
-  :is(.tox-editor-container, .tox-editor-header, .tox-toolbar-overlord, .tox-toolbar__primary, .tox-toolbar__overflow) {
+  :is(.tox-editor-container, .tox-editor-header, .tox-menubar, .tox-promotion),
+  :is(.tox-toolbar-overlord, .tox-toolbar__primary, .tox-toolbar__overflow) {
     background: var(--tblr-bg-surface);
     border-color: var(--tblr-border-color);
     box-shadow: none;
@@ -368,14 +431,105 @@ div.jsoneditor.jsoneditor {
     color: var(--tblr-body-color);
     background-color: var(--tblr-bg-forms);
   }
-  .tox-tbtn {
-    color: var(--tblr-body-color);
+}
+.tox.tox:is(.tox-tinymce, .tox-tinymce-aux) :is(.tox-tbtn, .tox-mbtn) {
+  color: var(--tblr-body-color);
 
-    svg {
-      fill: currentColor;
-    }
-    &:is(:hover, :focus, .tox-tbtn--enabled):not(.tox-tbtn--disabled) {
+  svg {
+    fill: currentColor;
+  }
+  &:is(:hover, :focus, .tox-tbtn--enabled, .tox-mbtn--active):not(.tox-tbtn--disabled, :disabled) {
+    color: var(--tblr-body-color);
+    background: var(--tblr-active-bg);
+  }
+}
+
+/* Its menus and dialogs are at the end of the page. */
+.tox.tox.tox-tinymce-aux {
+  color: var(--tblr-body-color);
+
+  :is(.tox-menu, .tox-collection--horizontal, .tox-pop__dialog, .tox-toolbar__overflow) {
+    background: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color);
+    box-shadow: var(--tblr-box-shadow-dropdown);
+  }
+  .tox-collection__group {
+    border-color: var(--tblr-border-color);
+  }
+  .tox-collection__item {
+    color: var(--tblr-body-color);
+    background: none;
+
+    &:is(.tox-collection__item--active, :not(.tox-collection--list *).tox-collection__item--enabled) {
+      color: var(--tblr-body-color);
       background: var(--tblr-active-bg);
+    }
+    &.tox-collection__item--state-disabled {
+      opacity: 0.5;
+    }
+  }
+  /* A format has the colours of the text in the editor in its `style`. */
+  .tox-collection__item-label * {
+    background-color: transparent !important;
+  }
+  :is(.tox-collection__group-heading, .tox-collection__item-accessory, .tox-insert-table-picker__label, .tox-label) {
+    color: var(--tblr-secondary-color);
+    background: none;
+  }
+  .tox-insert-table-picker > div {
+    border-color: var(--tblr-border-color);
+
+    &.tox-insert-table-picker__selected {
+      background-color: var(--tblr-active-bg);
+    }
+  }
+  .tox-dialog-wrap__backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+  }
+  :is(.tox-dialog, .tox-dialog__header, .tox-dialog__body, .tox-dialog__footer) {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-surface);
+    border-color: var(--tblr-border-color);
+  }
+  .tox-dialog__body-nav-item {
+    color: var(--tblr-secondary-color);
+  }
+  :is(.tox-dialog__body-nav-item--active, .tox-dialog__body-content a) {
+    color: var(--tblr-link-color);
+    border-color: currentColor;
+  }
+  :is(.tox-textfield, .tox-textarea, .tox-textarea-wrap, .tox-listbox--select, .tox-selectfield select, .tox-dropzone) {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-forms);
+    border-color: var(--tblr-border-color-active);
+
+    &:is(:focus, :focus-within) {
+      border-color: var(--tblr-focus-border-color);
+      box-shadow: 0 0 0 3px var(--tblr-focus-ring-color);
+    }
+  }
+  .tox-textarea-wrap .tox-textarea {
+    box-shadow: none;
+  }
+  :is(.tox-menu, .tox-dialog, .tox-checkbox__icons) svg {
+    fill: currentColor;
+  }
+  .tox-button {
+    color: var(--tblr-primary-fg);
+    background-color: var(--tblr-primary);
+    border-color: transparent;
+
+    &.tox-button--secondary {
+      color: var(--tblr-body-color);
+      background-color: var(--tblr-bg-surface-secondary);
+      border-color: var(--tblr-border-color);
+    }
+    &.tox-button--naked {
+      color: var(--tblr-body-color);
+      background-color: transparent;
+    }
+    &:is(.tox-button--secondary, .tox-button--naked):is(:hover, :focus):not(:disabled) {
+      background-color: var(--tblr-active-bg);
     }
   }
 }

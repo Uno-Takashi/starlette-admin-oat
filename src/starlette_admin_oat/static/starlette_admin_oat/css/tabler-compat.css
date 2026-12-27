@@ -148,26 +148,34 @@
     gap: 0.5rem;
   }
   .btn-close {
+    display: inline-grid;
     flex-shrink: 0;
+    place-items: center;
     inline-size: 1.5rem;
     block-size: 1.5rem;
     padding: 0;
     color: inherit;
     cursor: pointer;
-    background: currentColor;
+    background: none;
     border: 0;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 1.125rem no-repeat;
     opacity: 0.6;
-    /* The picture is a background, which paper and forced colours leave out. */
-    print-color-adjust: exact;
 
-    &:hover {
-      background: currentColor;
+    &:is(:hover, :focus-visible) {
+      color: inherit;
+      background: none;
       opacity: 1;
     }
-    @media (forced-colors: active) {
-      &,
-      &:hover {
+    /* Not on the button itself: a mask cuts off the outline of the focus. */
+    &::before {
+      content: "";
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+      /* The picture is a background, which paper and forced colours leave out. */
+      print-color-adjust: exact;
+
+      @media (forced-colors: active) {
         background: ButtonText;
         forced-color-adjust: none;
       }

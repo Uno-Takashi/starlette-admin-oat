@@ -12,10 +12,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   `static_dir` of an application does not replace the theme's any more
 - An error about an option says which one it is, such as `tokens['light']['card']: 'blu' is not a CSS colour.`
 
-### Removed
-
-- The entry point `starlette_admin.themes`. starlette-admin does not read it
-
 ### Fixed
 
 - The menu for the colour scheme also works in browsers that refuse to store the choice. It then lasts until the next
@@ -39,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   the pointer with every accent
 - With a colour such as `yellow` as the base, quiet text can be read
 - A wrong number in a colour, a word that is no colour, `None` and other wrong types in `tokens` raise a `ThemeError`
+- The menus and dialogs of TinyMCE and of the JSON editor have the colours of the page
+- The button that closes a dialog or a message shows the keyboard focus
 
 ## 0.1.1 (2026-12-26)
 

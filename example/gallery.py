@@ -89,7 +89,7 @@ class SampleView(ModelView):
         EmailField("email", copy_to_clipboard=True),
         URLField("website"),
         TimeField("opens"),
-        TinyMCEEditorField("body"),
+        TinyMCEEditorField("body", menubar=True, extra_options={"plugins": "code", "promotion": False}),
         JSONField("settings"),
         TagsField("keywords"),
         ListField(StringField("links")),
