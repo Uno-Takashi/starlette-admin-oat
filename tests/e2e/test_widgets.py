@@ -56,12 +56,15 @@ def test_a_small_chart_has_the_colour_of_its_text(goto):
     card = page.locator(".card:has(.stat-chart)", has_text="Visitors")
     line = card.locator(".apexcharts-area[stroke]:not([stroke=none])")
     area = card.locator(".apexcharts-area[fill]:not([fill=none])")
-    text = "element => getComputedStyle(element).color"
     for scheme in ("Light", "Dark"):
         page.get_by_role("button", name="Colour scheme").click()
         page.get_by_role("button", name=scheme).click()
-        color = card.locator(".text-azure").evaluate(text)
-        expect(line).to_have_css("stroke", color)
+        expect(page.locator("html")).to_have_attribute("data-bs-theme", scheme.lower())
+        # The colour of a text can fade from one scheme to the other.
+        page.wait_for_function(
+            "([line, text]) => getComputedStyle(line).stroke === getComputedStyle(text).color",
+            arg=[line.element_handle(), card.locator(".text-azure").element_handle()],
+        )
         # `color(srgb 0 0.4 0.6 / 0.16)`
         assert area.evaluate("path => getComputedStyle(path).fill").endswith("/ 0.16)")
 
