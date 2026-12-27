@@ -117,11 +117,11 @@
     }
   }
   .brand {
-    display: flex;
-    align-items: center;
+    min-inline-size: 0;
     overflow: hidden;
     font-weight: var(--font-semibold);
     color: var(--foreground);
+    text-overflow: ellipsis;
     white-space: nowrap;
 
     &:hover {
@@ -130,6 +130,7 @@
   }
   .brand-logo {
     max-block-size: 2rem;
+    vertical-align: middle;
   }
   .header-tools {
     display: flex;
@@ -138,7 +139,7 @@
     gap: var(--space-1);
     margin-inline-start: auto;
 
-    @media (width <= 768px) {
+    @media (width < 64rem) {
       .btn > span {
         display: none;
       }
@@ -235,6 +236,13 @@
     .row-cards > .col {
       min-inline-size: 10rem;
     }
+    /* A name that is longer than the window goes on in a second line. */
+    .card-footer .btn-list > .btn {
+      block-size: auto;
+      min-block-size: 2.25rem;
+      max-inline-size: 100%;
+      white-space: normal;
+    }
   }
 
   /* ---- Oat's look for core's components ---- */
@@ -279,6 +287,10 @@
   mark {
     color: inherit;
     background-color: color-mix(in srgb, var(--warning) 30%, transparent);
+  }
+  /* Oat's `.table` is a box around a table. */
+  .table {
+    min-inline-size: 0;
   }
   /* The fields of a form: their column has a gap already. */
   .flex-column.gap-3 > .mb-3,
