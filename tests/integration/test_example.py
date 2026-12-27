@@ -1,6 +1,9 @@
 """The example has every template of core, so the pictures and the browser tests see all of them."""
 
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import jinja2
@@ -63,3 +66,17 @@ def test_every_icon_is_drawn() -> None:
     drawn = re.findall(r"\.lu-([\w-]+)\{--lu:", "".join(file.read_text("utf-8") for file in STATIC.rglob("*.css")))
     assert used
     assert set(used) - set(drawn) == set()
+
+
+def test_no_files_are_left_behind(tmp_path):
+    code = "import app; app.build_app(); print(app.gallery.FILES)"
+    example = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=ROOT / "example",
+        env={**os.environ, "TMPDIR": str(tmp_path)},
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert Path(example.stdout.strip()).parent == tmp_path
+    assert list(tmp_path.iterdir()) == []
