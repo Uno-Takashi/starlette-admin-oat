@@ -66,8 +66,10 @@ def server(theme: BaseTheme | None, templates_dir: str):
 
 
 def is_problem(message: ConsoleMessage) -> bool:
-    # Pages may answer with an error on purpose, such as a form with mistakes.
-    return message.type == "error" and "Failed to load resource" not in message.text
+    # Pages may answer with an error on purpose, such as a form with mistakes. The status is what Firefox says of a font
+    # when the page was left before it had loaded; a missing one has another.
+    known = r"Failed to load resource|status=2152398850"
+    return message.type == "error" and not re.search(known, message.text)
 
 
 def is_missing(answer: Response) -> bool:
