@@ -239,6 +239,10 @@
   dt {
     font-weight: var(--font-medium);
   }
+  /* Oat's ring is outside of a link, where a cell of a list cuts it off. */
+  .text-truncate a:focus-visible {
+    outline-offset: -1px;
+  }
   @media (width <= 768px) {
     main .card-header .btn:not(.btn-icon) {
       padding-inline: 0.625rem;

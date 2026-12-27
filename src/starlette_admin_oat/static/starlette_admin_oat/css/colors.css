@@ -4,6 +4,7 @@
   :is(.bg-info, .text-bg-info) { background-color: var(--tblr-info); }
   :is(.bg-warning, .text-bg-warning) { background-color: var(--tblr-warning); }
   .bg-danger { background-color: var(--tblr-danger); }
+  :is(.bg-success, .bg-info, .text-bg-info, .bg-warning, .text-bg-warning, .bg-danger) { color: var(--tblr-bg-surface); }
 
   :is(.btn-info, .btn-warning) {
     --_text: var(--tblr-bg-surface);
@@ -69,7 +70,7 @@
 }
 
 @layer compat-utilities {
-  :is(.bg-success, .bg-info, .text-bg-info, .bg-warning, .text-bg-warning, .bg-danger) { color: var(--tblr-bg-surface); }
+  .text-white:is(.bg-success, .bg-info, .bg-warning, .bg-danger) { color: var(--tblr-bg-surface); }
   .text-secondary { color: var(--tblr-secondary); }
   .text-blue { color: var(--tblr-blue); }
   .text-azure { color: var(--tblr-azure); }
