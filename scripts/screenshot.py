@@ -91,6 +91,7 @@ def take(browser: Browser, base: str, variant: str, names: list[str], options: a
             page.goto(f"{base}/admin/{state.path}")
             if state.act:
                 state.act(page)
+            page.wait_for_load_state()
             page.wait_for_timeout(300)
         except Exception as error:
             problems.append(f"{name}-{variant}: {str(error).splitlines()[0]}")
