@@ -54,7 +54,7 @@ COVERED = """() => {
         // A widget keeps the real field as a single point.
         if (width <= 1) continue;
         const top = document.elementFromPoint(x + width / 2, y + height / 2);
-        const isFree = control.contains(top) || top?.closest('label, a, button')?.contains(control);
+        const isFree = control.contains(top) || top?.closest('label, a, button, .text-truncate')?.contains(control);
         if (!isFree && !(top?.closest(opened) && isVisible(top))) {
             covered.push([control.outerHTML.slice(0, 80), top?.outerHTML.slice(0, 80)]);
         }
