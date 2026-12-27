@@ -62,8 +62,13 @@ before a push, run it outside the container:
 docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --verbose
 ```
 
-The browser tests go through about 30 states of the pages, light and dark, on a wide window and on a phone, and check
-each with axe. Every test fails when a page reports an error in the console.
+The browser tests go through about 40 states of the pages, named in `scripts/states.py`, light and dark, and the important
+ones also on a phone. Each fails when a script reports an error, when the page is wider than its window, when something
+covers a control, when a surface has the other colour scheme, and when [axe](https://github.com/dequelabs/axe-core) finds
+a fault that starlette-admin's own theme does not have.
+
+TinyMCE comes from cdn.jsdelivr.net. Only the tests of the editor load it, and they are skipped when that server does not
+answer.
 
 ## Assets
 
@@ -115,11 +120,12 @@ Specifications are kept in `specs/` ([Spec Kit](https://github.com/github/spec-k
 Two skills for Claude Code hold the steps of regular work: `/maintenance` updates the dependencies, the actions and the
 assets, and `/release` publishes a version. Both ask before anything is published.
 
-If a change alters the look, screenshots belong to it as an artifact. The script takes the states of the browser tests:
+If a change alters the look, screenshots belong to it as an artifact. The script takes the states of the browser tests, and
+fails when a page has a problem:
 
 ```bash
 uv run python scripts/screenshot.py artifacts/after --only list,edit
-uv run python scripts/screenshot.py artifacts/core --theme core          # Tabler, to compare
+uv run python scripts/screenshot.py artifacts/core --theme core    # Tabler, to compare
 ```
 
 ## A new version of starlette-admin

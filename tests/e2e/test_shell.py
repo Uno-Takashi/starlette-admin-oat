@@ -200,8 +200,8 @@ def test_sign_out(goto):
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
-def test_the_text_of_an_editor_has_the_colours_of_the_page(goto, scheme):
-    """TinyMCE comes from another server. Its frame is a document of its own."""
+def test_the_text_of_an_editor_has_the_colours_of_the_page(goto, editor, scheme):
+    """Its frame is a document of its own."""
     page = goto("sample/edit?pk=1")
     page.get_by_role("tab", name="Text and data").click()
     body = page.frame_locator(".tox-edit-area iframe").locator("body")

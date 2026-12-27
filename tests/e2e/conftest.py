@@ -4,6 +4,7 @@
 """
 
 import os
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -11,12 +12,17 @@ from collections.abc import Callable
 import pytest
 import uvicorn
 from app import build_app
-from playwright.sync_api import Browser, ConsoleMessage, Page, Response, expect, sync_playwright
+from playwright.sync_api import Browser, ConsoleMessage, Error, Page, Response, Route, expect, sync_playwright
+from starlette_admin.theme import BaseTheme
 
 BROWSER = os.environ.get("E2E_BROWSER", "chromium")
 # Milliseconds. Several Firefoxes at once are slow.
 PATIENCE = 20_000 if BROWSER == "firefox" else 8_000
 expect.set_options(timeout=PATIENCE)
+
+# TinyMCE comes from this server.
+CDN = re.compile(r"^https://cdn\.jsdelivr\.net/")
+WITHOUT_EDITOR = "jQuery.fn.tinymce = function () { return this; };"
 
 
 def pytest_collection_modifyitems(items):
@@ -34,9 +40,15 @@ def browser():
 
 
 @pytest.fixture
-def server():
+def theme() -> BaseTheme | None:
+    """What the example gets. `None` is this theme with the options of the environment."""
+    return None
+
+
+@pytest.fixture
+def server(theme: BaseTheme | None):
     """The address of the example, with its first data."""
-    server = uvicorn.Server(uvicorn.Config(build_app(), port=0, log_level="critical"))
+    server = uvicorn.Server(uvicorn.Config(build_app(theme), port=0, log_level="critical"))
     thread = threading.Thread(target=server.run)
     thread.start()
     while not server.started:
@@ -63,6 +75,7 @@ def watched(browser: Browser, server: str):
     It asks for the server so that the server stops after it: the last page of a test may still load.
     """
     context = browser.new_context(viewport={"width": 1280, "height": 800}, locale="en", reduced_motion="reduce")
+    context.route(CDN, lambda route: route.fulfill(content_type="text/javascript", body=WITHOUT_EDITOR))
     page = context.new_page()
     problems: list[str] = []
     page.on("pageerror", lambda error: problems.append(f"{error}"))
@@ -75,6 +88,49 @@ def watched(browser: Browser, server: str):
     page.wait_for_load_state()
     context.close()
     assert problems == []
+
+
+def load(route: Route) -> dict:
+    for _ in range(4):
+        try:
+            answer = route.fetch()
+            break
+        except Error as error:
+            failure = error
+    else:
+        raise failure
+    # The body is no longer compressed.
+    headers = {
+        name: value for name, value in answer.headers.items() if name not in ("content-encoding", "content-length")
+    }
+    return {"status": answer.status, "headers": headers, "body": answer.body()}
+
+
+@pytest.fixture(scope="session")
+def editor_files() -> dict[str, dict]:
+    """The files of TinyMCE, by address."""
+    return {}
+
+
+@pytest.fixture
+def editor(watched: Page, editor_files: dict[str, dict]):
+    """The real TinyMCE. Its files are loaded once, and without them the test is skipped."""
+    if not editor_files:
+        try:
+            watched.request.get("https://cdn.jsdelivr.net/", timeout=PATIENCE)
+        except Error as error:
+            pytest.skip(f"cdn.jsdelivr.net does not answer: {error}")
+
+    def answer(route: Route) -> None:
+        url = route.request.url
+        if url not in editor_files:
+            editor_files[url] = load(route)
+        route.fulfill(**editor_files[url])
+
+    watched.route(CDN, answer)
+    yield
+    watched.wait_for_load_state()
+    watched.unroute_all(behavior="ignoreErrors")
 
 
 @pytest.fixture

@@ -30,16 +30,21 @@ from starlette_admin import (
 )
 from starlette_admin.contrib.sqla import ModelView
 from starlette_admin.storage import LocalStorage
+from starlette_admin.types import RowActionsDisplayType, RowActionsPosition
 from starlette_admin.widgets import (
     Breakpoints,
     CardRowWidget,
     ChartWidget,
     ColumnWidget,
     DividerWidget,
+    FieldRef,
     FieldsetWidget,
     GridWidget,
+    HtmlWidget,
     PanelWidget,
+    RowWidget,
     StatWidget,
+    TableWidget,
     TabsWidget,
     TextWidget,
 )
@@ -92,12 +97,23 @@ class SampleView(ModelView):
         FileField("attachment", storage=STORAGE),
         ImageField("picture", storage=STORAGE),
     ]
-    exclude_fields_from_list = ["body", "address", "website", "summary"]
+    exclude_fields_from_list = ["body", "summary"]
+    row_actions_display_type = RowActionsDisplayType.DROPDOWN
+    row_actions_position = RowActionsPosition.AFTER_COLUMNS
     show_detail_search = True
     form_layout = [
         TabsWidget(
             tabs=[
-                ("Basics", ["name", "slug", "summary", ("colour", "opens"), ("email", "website")]),
+                (
+                    "Basics",
+                    [
+                        "name",
+                        "slug",
+                        "summary",
+                        ("colour", "opens"),
+                        ("email", FieldRef("website", prepend="https://")),
+                    ],
+                ),
                 ("Text and data", ["body", "settings"]),
                 ("Lists", ["keywords", "links", "address"]),
             ]
@@ -122,24 +138,15 @@ async def visitors(request: Request) -> int:
     return 1284
 
 
+async def opening_hours(request: Request) -> list[list[str]]:
+    return [["Monday", "10 to 18"], ["Saturday", "10 to 14"]]
+
+
 def widgets_page(request: Request) -> ColumnWidget:
     months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
     figures = [("Visitors", "azure"), ("Members", "purple"), ("Returned", "green"), ("Late", "orange")]
     return ColumnWidget(
         children=[
-            CardRowWidget(
-                children=[
-                    StatWidget(
-                        title,
-                        visitors,
-                        description="4 more this week",
-                        color=color,
-                        chart_callback=per_week,
-                        chart_type="area",
-                    )
-                    for title, color in figures
-                ]
-            ),
             GridWidget(
                 breakpoints=Breakpoints(default=1, md=2, lg=3),
                 children=[
@@ -161,6 +168,27 @@ def widgets_page(request: Request) -> ColumnWidget:
                 ],
                 save_state=False,
             ),
+            RowWidget(
+                children=[
+                    StatWidget("Visitors", visitors, countup=True, link="#", description="This month"),
+                    TableWidget("", columns=["Day", "Open"], rows_callback=opening_hours),
+                ]
+            ),
+            CardRowWidget(
+                children=[
+                    StatWidget(
+                        title,
+                        visitors,
+                        description="4 more this week",
+                        color=color,
+                        chart_callback=per_week,
+                        chart_type="area",
+                    )
+                    for title, color in figures
+                ]
+            ),
+            TextWidget("### A heading\n\nText on a card.\n\n> A quotation", markdown=True, card=True),
+            HtmlWidget("<p>HTML of the application with <a href='#'>a link</a> and <code>code</code>.</p>"),
             DividerWidget(),
             PanelWidget("Open panel", children=[TextWidget("A panel that closes.")], collapsible=True),
             PanelWidget("Closed panel", children=[TextWidget("Hidden.")], collapsible=True, collapsed=True),
@@ -210,4 +238,5 @@ def add_demo_data(engine: Engine) -> None:
                 picture=stored("picture.png", "image/png"),
             )
         )
+        session.add(Sample(name="Empty sample", slug="empty-sample", email="", keywords=[], links=[]))
         session.commit()
