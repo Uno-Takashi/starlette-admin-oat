@@ -19,9 +19,12 @@ OTHERS += [
     "btn-outline-warning",
     "btn-outline-danger",
 ]
+BADGES = ["bg-primary", "bg-primary text-white", "bg-primary-lt", "text-bg-primary", "bg-success text-white"]
+MEANINGS = [f"{kind}-{name}" for kind in ("bg", "text-bg") for name in ("success", "info", "warning", "danger")]
 SAMPLE = f"""<div class="card"><div class="card-body">
     <p>{"".join(f'<button class="btn {name}">Button</button> ' for name in ACCENTED + OTHERS)}</p>
-    <p><a href="#sample">Link</a> <span class="badge bg-primary-lt">Text</span></p>
+    <p><a href="#sample">Link</a> <span class="badge">Text</span></p>
+    <p>{"".join(f'<span class="badge {name}">Text</span> ' for name in BADGES + MEANINGS)}</p>
     <p class="text-primary">Text</p><p class="text-muted">Text</p>
     <table class="table table-hover"><tbody><tr>
         <td><a href="#sample">Link</a></td><td class="text-muted">Text</td><td><button class="btn">Button</button></td>
@@ -29,8 +32,8 @@ SAMPLE = f"""<div class="card"><div class="card-body">
     <p class="text-danger">Text</p><p class="text-success">Text</p><p class="text-warning">Text</p>
     <p class="text-info">Text</p>
 </div></div><p class="text-muted">Text</p>"""
-TEXTS = f"main :is(a, .badge, .text-primary, .text-muted, .{', .'.join(ACCENTED)})"
-MARKS = f"main :is(.text-danger, .text-success, .text-warning, .text-info, .{', .'.join(OTHERS)})"
+TEXTS = f"main :is(a, .text-primary, .text-muted, .badge:not(.{', .'.join(MEANINGS)}), .{', .'.join(ACCENTED)})"
+MARKS = f"main :is(.text-danger, .text-success, .text-warning, .text-info, .{', .'.join(MEANINGS + OTHERS)})"
 # The options of the theme are one stylesheet, so one page can show all of them, one after the other.
 UNREADABLE = """([sheets, selector]) => {
     const contrast = CONTRAST;
@@ -102,6 +105,28 @@ def test_text_under_the_pointer(page, unreadable, targets, accents):
         page.hover(f"main {target}")
         found += unreadable(sheets([None, *GREYS], accents), f"main {target}")
     assert found == []
+
+
+def test_a_badge_has_the_colour_of_its_meaning(page):
+    def colour(name: str) -> str:
+        return page.locator(f'main [class="{name}"]').evaluate("(badge) => getComputedStyle(badge).backgroundColor")
+
+    names = ["badge", *(f"badge {name}" for name in MEANINGS)]
+    colours = [colour(name) for name in names]
+    assert len({*colours[:5]}) == 5
+    assert colours[1:5] == colours[5:]
+
+
+def test_a_button_has_the_colour_of_its_name(page):
+    fill = "(button) => { const style = getComputedStyle(button); return style.backgroundColor + style.boxShadow; }"
+    colours = []
+    for name in ["btn", "btn-success", "btn-info", "btn-warning", "btn-danger"]:
+        button = page.locator(f'main [class="btn {name}"]')
+        page.mouse.move(0, 0)
+        colours.append(button.evaluate(fill))
+        button.hover()
+        assert button.evaluate(fill) != colours[-1], name
+    assert len({*colours}) == len(colours)
 
 
 def test_text_in_the_row_under_the_pointer(page, unreadable):

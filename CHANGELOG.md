@@ -47,6 +47,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   top bar no longer run out of the card or the page. The names are hidden below 1024 px, and a title that is too long
   ends with "…"
 - A `<table class="table">` of an own page is no wider than its card
+- A `badge` of an own page has a colour with `bg-success`, `bg-info`, `bg-warning`, `bg-danger`, `text-bg-info` and
+  `text-bg-warning` too. The text of `text-bg-primary` can be read with every accent
+- On paper, the text in TinyMCE is dark also when the page is
 
 ## 0.1.1 (2026-12-26)
 

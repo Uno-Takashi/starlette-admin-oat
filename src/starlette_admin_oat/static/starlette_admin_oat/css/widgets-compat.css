@@ -459,6 +459,9 @@ div.jsoneditor.jsoneditor {
     color: var(--tblr-body-color);
     background: var(--tblr-active-bg);
   }
+  &:is(.tox-tbtn--disabled, :disabled) {
+    opacity: 0.5;
+  }
 }
 
 /* Its menus and dialogs are at the end of the page. */

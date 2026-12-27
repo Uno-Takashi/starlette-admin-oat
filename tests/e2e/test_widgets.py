@@ -105,3 +105,10 @@ def test_nothing_lies_over_the_top_bar(goto):
         const { right, y } = tool.getBoundingClientRect();
         return y > 0 && y < 40 && !document.elementFromPoint(right - 5, y + 5).closest('.apexcharts-canvas');
     }""")
+
+
+@pytest.mark.parametrize("path", ["sample/list", "sample/detail?pk=1"])
+def test_the_mark_of_a_colour_can_be_seen(goto, path):
+    box = goto(path).locator('main .badge[style*="background-color"]').first.bounding_box()
+    assert box["width"] >= 16
+    assert box["height"] >= 16

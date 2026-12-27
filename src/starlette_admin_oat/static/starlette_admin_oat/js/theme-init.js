@@ -26,7 +26,7 @@
   const applyScheme = () => {
     const choice = root.dataset.forcedTheme || unsaved || read(SCHEME) || 'auto';
     const dark = !printing && (choice === 'dark' || (choice !== 'light' && prefersDark.matches));
-    root.dataset.theme = choice;
+    root.dataset.theme = printing ? 'light' : choice;
     root.classList.toggle('dark', dark);
     // For core scripts and for stylesheets that are written for Bootstrap.
     root.dataset.bsTheme = dark ? 'dark' : 'light';
