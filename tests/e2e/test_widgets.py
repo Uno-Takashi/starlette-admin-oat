@@ -59,12 +59,8 @@ def test_a_small_chart_has_the_colour_of_its_text(goto):
     for scheme in ("Light", "Dark"):
         page.get_by_role("button", name="Colour scheme").click()
         page.get_by_role("button", name=scheme).click()
-        expect(page.locator("html")).to_have_attribute("data-bs-theme", scheme.lower())
-        # The colour of a text can fade from one scheme to the other.
-        page.wait_for_function(
-            "([line, text]) => getComputedStyle(line).stroke === getComputedStyle(text).color",
-            arg=[line.element_handle(), card.locator(".text-azure").element_handle()],
-        )
+        color = card.locator(".text-azure").evaluate("element => getComputedStyle(element).color")
+        expect(line).to_have_css("stroke", color)
         # `color(srgb 0 0.4 0.6 / 0.16)`
         assert area.evaluate("path => getComputedStyle(path).fill").endswith("/ 0.16)")
 

@@ -57,6 +57,8 @@ def test_what_needs_a_server(page):
     row = page.locator("tbody tr").last
     row.locator("[data-bs-toggle=dropdown]").click()
     row.get_by_text("Publish").click()
+    # Tabler's script does not close a dialog that has not opened completely.
+    expect(page.locator("#modal-action")).to_be_focused()
     page.get_by_role("button", name="Yes, publish").click()
     expect(page.locator("#alertContainer .alert")).to_contain_text(MISSING)
     expect(status).to_contain_text(MISSING)

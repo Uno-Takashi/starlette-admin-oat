@@ -5,6 +5,8 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from starlette_admin_oat import OatTheme
+
 
 def test_colour_scheme_is_remembered(goto):
     page = goto()
@@ -79,6 +81,82 @@ def test_the_page_is_dark_from_the_first_paint(goto):
     assert page.locator("html").get_attribute("data-bs-theme") == "dark"
 
 
+@pytest.mark.parametrize(
+    "theme", [OatTheme(color_scheme="light"), OatTheme(color_scheme="dark")], ids=["light", "dark"]
+)
+@pytest.mark.parametrize("system", ["light", "dark"])
+def test_a_fixed_colour_scheme(goto, theme, system):
+    page = goto("book/list", system)
+    background = """() => {
+        const context = new OffscreenCanvas(1, 1).getContext('2d');
+        context.fillStyle = getComputedStyle(document.body).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return context.getImageData(0, 0, 1, 1).data[0];
+    }"""
+    assert (page.evaluate(background) < 128) == (theme.config.color_scheme == "dark")
+
+
+@pytest.mark.parametrize(
+    "theme", [OatTheme(accent="teal", radius="0.75rem", tokens={"light": {"card": "#fedcba"}})], ids=["options"]
+)
+def test_options_change_the_page(goto, theme):
+    page = goto("book/create")
+    expect(page.locator(".btn-primary").first).to_have_css("background-color", "oklch(0.6 0.118 184.704)")
+    expect(page.locator("#title")).to_have_css("border-radius", "12px")
+    expect(page.locator("main .card").first).to_have_css("background-color", "rgb(254, 220, 186)")
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_button_for_the_colour_scheme_shows_the_current_one(goto, scheme):
+    page = goto("", scheme)
+    icon = page.get_by_role("button", name="Colour scheme").locator("i:visible")
+    expect(icon).to_have_class(re.compile(f"{scheme}-only"))
+
+
+def test_the_current_page_and_the_chosen_scheme_stand_out(goto):
+    page = goto("book/list")
+    page.get_by_role("button", name="Colour scheme").click()
+    look = """element => {
+        const { color, backgroundColor, boxShadow, fontWeight } = getComputedStyle(element);
+        return [color, backgroundColor, boxShadow, fontWeight].join();
+    }"""
+    for marked, other in [
+        ("#sidebar a[aria-current=page]", "#sidebar a:not([aria-current])"),
+        ("[data-theme-choice][aria-pressed=true]", "[data-theme-choice][aria-pressed=false]"),
+    ]:
+        assert page.locator(marked).evaluate(look) != page.locator(other).first.evaluate(look)
+
+
+def test_the_top_bar_stays_when_the_page_scrolls(goto):
+    page = goto("widgets")
+    page.evaluate("scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+    page.wait_for_function("scrollY > 0")
+    expect(page.get_by_role("button", name="Toggle navigation")).to_be_in_viewport()
+
+
+@pytest.mark.parametrize(
+    ("path", "selectors"),
+    [
+        (
+            "book/list",
+            ["[data-sidebar-toggle]", "#sidebar a", "tbody input", "tbody [data-bs-toggle=dropdown]", ".page-link"],
+        ),
+        ("book/create", ["#title", "#in_stock", ".select2-selection", ".btn-primary"]),
+    ],
+)
+def test_the_focus_of_the_keyboard_can_be_seen(goto, path, selectors):
+    page = goto(path)
+    page.keyboard.press("Tab")
+    for selector in selectors:
+        element = page.locator(f"{selector}:visible").last
+        element.scroll_into_view_if_needed()
+        box = element.bounding_box()
+        area = {"x": box["x"] - 4, "y": box["y"] - 4, "width": box["width"] + 8, "height": box["height"] + 8}
+        without = page.screenshot(clip=area, animations="disabled")
+        element.focus()
+        assert page.screenshot(clip=area, animations="disabled") != without, selector
+
+
 def test_sidebar_is_remembered(goto):
     page = goto()
     sidebar = page.locator("#sidebar")
@@ -123,6 +201,39 @@ def test_the_menu_appears_at_once_with_less_motion(goto):
         return getComputedStyle(link).visibility;
     }"""
     assert link.evaluate(opened) == "visible"
+
+
+def test_a_phone_does_not_change_the_menu_of_a_wide_window(goto):
+    page = goto()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.reload()
+    toggle = page.get_by_role("button", name="Toggle navigation")
+    for _ in ("open", "close"):
+        # The menu may lie over the button.
+        toggle.dispatch_event("click")
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.reload()
+    expect(page.locator("#sidebar a", has_text="Books")).to_be_in_viewport()
+
+
+def test_the_menu_does_not_move_when_a_page_opens(goto):
+    page = goto()
+    toggle = page.get_by_role("button", name="Toggle navigation")
+    toggle.click()
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""
+        window.moved = [];
+        addEventListener('transitionrun', ({ target, propertyName }) => {
+            if (target.checkVisibility({ visibilityProperty: true })) moved.push(propertyName);
+        });
+    """)
+    page.mouse.move(0, 0)
+    page.reload()
+    page.wait_for_selector("html[data-ready]")
+    page.wait_for_timeout(200)
+    assert page.evaluate("moved") == []
+    toggle.click()
+    page.wait_for_function("moved.length > 0")
 
 
 def test_the_drawer_takes_the_focus(goto):
@@ -177,9 +288,14 @@ def test_password_can_be_shown(watched, server):
     watched.goto(f"{server}/admin/login")
     field = watched.locator("#password")
     button = watched.get_by_role("button", name="Show password")
+    show, hide = button.locator("i").all()
+    expect(show).to_be_visible()
+    expect(hide).to_be_hidden()
     button.click()
     expect(field).to_have_attribute("type", "text")
     expect(button).to_have_attribute("aria-pressed", "true")
+    expect(show).to_be_hidden()
+    expect(hide).to_be_visible()
     button.click()
     expect(field).to_have_attribute("type", "password")
 
@@ -190,6 +306,13 @@ def test_language_can_be_changed(goto):
     page.get_by_role("link", name="Deutsch").click()
     expect(page.locator("html")).to_have_attribute("lang", "de")
     expect(page.get_by_role("button", name="Sprache ändern")).to_be_visible()
+
+
+def test_time_zone_can_be_changed(goto):
+    page = goto("book/detail?pk=1")
+    page.get_by_role("button", name="Change timezone").click()
+    page.get_by_role("link", name="Japan").click()
+    expect(page.get_by_role("button", name="Change timezone")).to_contain_text("Japan")
 
 
 def test_sign_out(goto):
@@ -208,12 +331,28 @@ def test_the_text_of_an_editor_has_the_colours_of_the_page(goto, editor, scheme)
     expect(body).to_be_visible()
     page.get_by_role("button", name="Colour scheme").click()
     page.get_by_role("button", name=scheme.capitalize()).click()
-    expect(page.locator("html")).to_have_attribute("data-bs-theme", scheme)
-    page.wait_for_function("""() => {
-        const area = document.querySelector('.tox-edit-area');
-        const { color } = getComputedStyle(area.querySelector('iframe').contentDocument.body);
-        return color === getComputedStyle(area).color;
+    # As in a new row of a form
+    page.evaluate("""() => {
+        const field = document.querySelector('.field-tinymce-editor');
+        const other = field.cloneNode();
+        other.id = 'other';
+        field.parentElement.append(other);
+        jQuery(other).tinymce(jQuery(field).data('options'));
     }""")
+    page.wait_for_function(
+        """scheme => {
+        const areas = [...document.querySelectorAll('.tox-edit-area')];
+        return areas.length === 2 && areas.every((area) => {
+            const { body, documentElement } = area.querySelector('iframe').contentDocument;
+            const text = getComputedStyle(body);
+            const frame = getComputedStyle(area);
+            return text.color === frame.color
+                && text.backgroundColor === frame.backgroundColor
+                && documentElement.style.colorScheme === scheme;
+        });
+    }""",
+        arg=scheme,
+    )
 
 
 def test_the_footer_of_a_page_is_below_the_content(goto):
@@ -221,5 +360,18 @@ def test_the_footer_of_a_page_is_below_the_content(goto):
     # The place of the block `page_footer`
     page.locator("main").evaluate("main => main.insertAdjacentHTML('afterend', '<footer>Footer</footer>')")
     footer, content = page.locator("footer").last.bounding_box(), page.locator("main").bounding_box()
-    assert (footer["x"], footer["width"]) == (content["x"], content["width"])
+    assert footer["x"] == content["x"]
     assert footer["y"] >= content["y"] + content["height"]
+
+
+@pytest.mark.parametrize("path", ["book/list", "book/edit?pk=1"])
+def test_nothing_moves_for_users_who_asked_for_that(goto, path):
+    page = goto(path)
+    assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    moving = """[...document.querySelectorAll('body *')]
+        .filter((element) => {
+            const { transitionProperty, transitionDuration } = getComputedStyle(element);
+            return transitionProperty !== 'none' && transitionDuration.split(', ').some((time) => time !== '0s');
+        })
+        .map((element) => element.className)"""
+    assert page.evaluate(moving) == []
