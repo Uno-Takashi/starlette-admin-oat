@@ -81,7 +81,7 @@ def test_a_small_chart_has_the_colour_of_its_text(goto):
 def test_the_script_for_charts_can_read_the_colours(goto, scheme):
     """It makes the area below a line paler, which it can do with these notations only."""
     page = goto("widgets", scheme)
-    names = TEXTS.split()[6:]
+    names = TEXTS.split()
     read = "names => names.map((name) => getComputedStyle(document.documentElement).getPropertyValue(`--tblr-${name}`))"
     values = page.evaluate(read, names)
     assert [value for value in values if not re.fullmatch(r"#\w{6}|rgb.*", value.strip())] == []
