@@ -109,8 +109,6 @@ class Builder:
         self.write("answers.js", f"window.PREVIEW = {json.dumps(preview, ensure_ascii=False)};\n")
         return len(self.pages)
 
-    # Collecting
-
     def crawl(self) -> None:
         """Every page that can be reached, but only the first objects of each list."""
         seen: Counter[tuple[str, str]] = Counter()
@@ -156,8 +154,6 @@ class Builder:
                 address = f"{editor}?{urlencode({'pk': row[1], 'field': field})}"
                 self.answers[address] = self.rewrite(page, self.client.get(address).text)
                 self.store_answers(address, self.answers[address])
-
-    # Writing
 
     def rewrite(self, page: str, html: str) -> str:
         """Relative addresses of files."""

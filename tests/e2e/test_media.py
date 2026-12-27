@@ -40,6 +40,8 @@ def test_a_dark_page_is_light_on_paper(goto, path):
     page.get_by_role("button", name="Dark").click()
     # What a browser does when it prints
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    # For the colours of an option, and for those of the charts
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "light")
     page.emulate_media(media="print")
     contrasts = page.evaluate(CONTRASTS)
     assert contrasts
@@ -53,6 +55,7 @@ def test_paper_has_no_empty_column(goto):
     page = goto("book/list")
     page.emulate_media(media="print")
     expect(page.locator("#sidebar")).to_be_hidden()
+    expect(page.locator("[data-sidebar-toggle]")).to_be_hidden()
     box = page.locator("main").bounding_box()
     assert (box["x"], box["width"]) == (0, 1280)
 
