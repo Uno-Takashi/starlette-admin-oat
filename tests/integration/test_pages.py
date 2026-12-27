@@ -8,6 +8,7 @@ from starlette.testclient import TestClient
 from starlette_admin import BaseAdmin
 
 from starlette_admin_oat import OatTheme, ThemeError, __version__
+from starlette_admin_oat.domain._palettes import PALETTES
 
 PAGES = {
     "": "Home",
@@ -98,11 +99,25 @@ def test_the_current_page_is_marked(client):
 
 
 def test_options(sign_in):
-    html = sign_in(OatTheme(accent="teal", radius="0.5rem")).get("/admin/").text
+    theme = OatTheme(accent="teal", base="slate", radius="0.5rem", tokens={"dark": {"primary": "#123456"}})
+    html = sign_in(theme).get("/admin/").text
     [style] = re.findall(r"<style>(:root.*?)</style>", html, re.S)
-    assert "--primary:" in style
-    assert "--radius-medium:0.5rem" in style
-    assert "data-theme-choice" in html
+    root, light, dark = re.findall(r"\{(.*?)\}", style)
+    assert "--radius-medium:0.5rem" in root
+    assert f"--primary:{PALETTES['teal']['600']};" in light
+    assert f"--foreground:{PALETTES['slate']['900']};" in light
+    assert "--primary:#123456;" in dark
+
+
+def test_every_icon_of_the_shell_has_a_picture(sign_in):
+    client = sign_in()
+    page = client.get("/admin/book/list").text
+    client.cookies.clear()
+    login = client.get("/admin/login").text
+    for html in (page, login):
+        icons = re.findall(r'<i class="([^"]*)"', html)
+        assert icons
+        assert [icon for icon in icons if not re.search(r"\b(?:lu|fa)-", icon)] == []
 
 
 def test_without_options_nothing_is_written_into_the_page(client):
