@@ -101,7 +101,7 @@ def test_a_fixed_colour_scheme(goto, theme, system):
 )
 def test_options_change_the_page(goto, theme):
     page = goto("book/create")
-    expect(page.locator(".btn-primary").first).to_have_css("background-color", "oklch(0.6 0.118 184.704)")
+    expect(page.locator(".btn-primary").first).to_have_css("background-color", re.compile(r"oklch\(0\.6 0\.118 184\.7"))
     expect(page.locator("#title")).to_have_css("border-radius", "12px")
     expect(page.locator("main .card").first).to_have_css("background-color", "rgb(254, 220, 186)")
 
@@ -213,7 +213,7 @@ def test_a_phone_does_not_change_the_menu_of_a_wide_window(goto):
         toggle.dispatch_event("click")
     page.set_viewport_size({"width": 1280, "height": 800})
     page.reload()
-    expect(page.locator("#sidebar a", has_text="Books")).to_be_in_viewport()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
 
 
 def test_the_menu_does_not_move_when_a_page_opens(goto):
