@@ -2,11 +2,13 @@
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
+from playwright.sync_api import expect
 
 # What to click, and what opens
 PARTS = {
     "TinyMCE, menu": ([".tox-mbtn:has-text('Format')", ".tox-collection__item:has-text('Blocks')"], ".tox-menu"),
     "TinyMCE, dialog": ([".tox-mbtn:has-text('View')", ".tox-collection__item:has-text('Source')"], ".tox-dialog"),
+    "JSON, node": ([".jsoneditor-contextmenu-button >> nth=1"], ".jsoneditor-contextmenu .jsoneditor-menu"),
     "JSON, menu": ([".jsoneditor-modes button"], ".jsoneditor-contextmenu .jsoneditor-menu"),
     "JSON, sort": ([".jsoneditor-sort"], ".jsoneditor-modal"),
     "JSON, transform": ([".jsoneditor-transform"], ".jsoneditor-modal"),
@@ -72,6 +74,49 @@ def test_the_title_of_a_dialog_covers_nothing(opened):
     dialog = opened("JSON, sort").locator(".jsoneditor-modal")
     title = dialog.locator(".pico-modal-header").bounding_box()
     assert title["y"] + title["height"] <= dialog.locator("form").bounding_box()["y"]
+
+
+def test_the_entries_of_a_menu_have_one_size(opened):
+    texts = opened("JSON, node").locator(".jsoneditor-contextmenu .jsoneditor-text:visible")
+    boxes = [text.bounding_box() for text in texts.all()]
+    buttons = [text.locator("..").bounding_box() for text in texts.all()]
+    assert len(boxes) > 3
+    assert len({round(box["x"]) for box in boxes}) == 1
+    assert len({round(box["height"]) for box in buttons}) == 1
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_search_of_the_json_editor_can_be_read(opened, contrast, scheme):
+    page = opened("JSON, node", scheme)
+    page.keyboard.press("Escape")
+    search = page.locator(".jsoneditor-search input").first
+    search.fill("colour")
+    assert contrast(search) >= 4.5
+
+
+def test_what_tinymce_cannot_undo_is_pale(opened):
+    page = opened("TinyMCE, menu")
+    [undo, bold] = [
+        page.locator(f".tox-tbtn[title={name}]").evaluate("(button) => getComputedStyle(button).opacity")
+        for name in ("Undo", "Bold")
+    ]
+    assert float(undo) < float(bold)
+
+
+def test_the_text_in_tinymce_is_dark_on_paper(goto, editor):
+    page = goto("sample/edit?pk=1", "light")
+    page.click("[role=tab]:has-text('Text and data')")
+    text = page.frame_locator(".tox-edit-area iframe").locator("body")
+    text.wait_for()
+    # The colours of the page come after those of the editor.
+    page.wait_for_timeout(300)
+    colour = "(body) => getComputedStyle(body).color"
+    light = text.evaluate(colour)
+    page.emulate_media(color_scheme="dark")
+    expect(text).not_to_have_css("color", light)
+    # What a browser does when it prints
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert text.evaluate(colour) == light
 
 
 def test_the_entries_of_a_menu_are_in_a_line(opened):
