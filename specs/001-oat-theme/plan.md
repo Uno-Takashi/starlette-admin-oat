@@ -12,7 +12,7 @@ Python. See [research.md](./research.md).
 
 **Language/Version**: Python 3.11 to 3.15; CSS and JavaScript without a build step for our own files
 
-**Primary Dependencies**: starlette-admin 1.0.5 or newer. Vendored: @knadh/oat 1.1.1, Lucide 1.96, the colour scales of
+**Primary Dependencies**: starlette-admin 1.0.5 or newer, below 2. Vendored: @knadh/oat 1.1.1, Lucide 1.96, the colour scales of
 Tailwind CSS 4.3. Development: uv, nox, ruff, Node.js
 
 **Storage**: none of its own (interface state in `localStorage`)

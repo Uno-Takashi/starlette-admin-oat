@@ -99,7 +99,7 @@ The author of a theme on another library takes the two compat stylesheets and wr
 
 ## Assumptions
 
-- Supported versions are starlette-admin 1.0.5 and newer, on the Python versions that it supports itself.
+- Supported versions are starlette-admin 1.0.5 and newer, below 2, on the Python versions that it supports itself.
 - Tests run on Linux only.
 - Styles for plugins, languages from right to left and a strict Content Security Policy are out of scope and named in
   `docs/limits.md`.
