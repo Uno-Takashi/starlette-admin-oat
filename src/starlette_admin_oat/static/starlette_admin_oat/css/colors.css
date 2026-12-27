@@ -1,4 +1,4 @@
-/* The colours that starlette-admin's documentation names for widgets and actions, beyond those of its own pages. */
+/* More names of colours: those that starlette-admin offers for widgets and actions, and badges for own pages. */
 @layer compat {
   .bg-success { background-color: var(--tblr-success); }
   :is(.bg-info, .text-bg-info) { background-color: var(--tblr-info); }

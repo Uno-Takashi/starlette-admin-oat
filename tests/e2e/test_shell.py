@@ -409,3 +409,7 @@ def test_nothing_moves_for_users_who_asked_for_that(goto, path):
         })
         .map((element) => element.className)"""
     assert page.evaluate(moving) == []
+
+
+def test_a_menu_without_a_text_below_it_has_no_empty_space(goto):
+    expect(goto().locator("#sidebar footer")).to_be_hidden()

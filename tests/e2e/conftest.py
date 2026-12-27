@@ -46,9 +46,15 @@ def theme() -> BaseTheme | None:
 
 
 @pytest.fixture
-def server(theme: BaseTheme | None):
+def templates_dir() -> str:
+    """The folder with the templates of the application"""
+    return "templates"
+
+
+@pytest.fixture
+def server(theme: BaseTheme | None, templates_dir: str):
     """The address of the example, with its first data."""
-    server = uvicorn.Server(uvicorn.Config(build_app(theme), port=0, log_level="critical"))
+    server = uvicorn.Server(uvicorn.Config(build_app(theme, templates_dir), port=0, log_level="critical"))
     thread = threading.Thread(target=server.run)
     thread.start()
     while not server.started:
