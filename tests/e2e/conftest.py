@@ -72,7 +72,7 @@ def is_missing(answer: Response) -> bool:
 def watched(browser: Browser, server: str):
     """A new page. Every error on it fails the test, and every file that does not load.
 
-    It asks for the server so that the server stops after it: the last page of a test may still load.
+    It needs the server until it is closed: the last page of a test may still load.
     """
     context = browser.new_context(viewport={"width": 1280, "height": 800}, locale="en", reduced_motion="reduce")
     context.route(CDN, lambda route: route.fulfill(content_type="text/javascript", body=WITHOUT_EDITOR))
@@ -82,7 +82,7 @@ def watched(browser: Browser, server: str):
     page.on("console", lambda message: is_problem(message) and problems.append(message.text))
     page.on("response", lambda answer: is_missing(answer) and problems.append(f"{answer.status} {answer.url}"))
     page.set_default_timeout(PATIENCE)
-    # The first page of a fresh Firefox takes 3 seconds, 10 with four of them, and more on a busy computer.
+    # The first page of a fresh Firefox takes much longer than the others.
     page.set_default_navigation_timeout(3 * PATIENCE)
     yield page
     page.wait_for_load_state()
