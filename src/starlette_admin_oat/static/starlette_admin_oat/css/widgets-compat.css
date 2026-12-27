@@ -136,6 +136,12 @@
   .select2-results__option--highlighted.select2-results__option--selectable {
     color: var(--tblr-body-color);
     background-color: var(--tblr-active-bg);
+
+    @media (forced-colors: active) {
+      color: HighlightText;
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
   }
 }
 
@@ -170,6 +176,12 @@
     color: var(--tblr-primary-fg);
     background-color: var(--tblr-primary);
     border-color: transparent;
+
+    @media (forced-colors: active) {
+      color: HighlightText;
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
   }
   /* Without `appearance` WebKit has no button behind it. */
   .flatpickr-monthDropdown-months {
@@ -218,6 +230,7 @@ div.jsoneditor.jsoneditor {
   > .jsoneditor-menu {
     background-color: oklch(from var(--tblr-bg-surface) 0.35 c h);
     border-color: transparent;
+    forced-color-adjust: none;
   }
   :is(div.jsoneditor-tree, textarea.jsoneditor-text, .jsoneditor-preview, .jsoneditor-frame, .jsoneditor-search input) {
     color: var(--tblr-body-color);
@@ -236,6 +249,10 @@ div.jsoneditor.jsoneditor {
     color: var(--tblr-secondary-color);
     background-color: var(--tblr-bg-surface-secondary);
     border-color: var(--tblr-border-color);
+  }
+  :is(.jsoneditor-treepath, .jsoneditor-search input):focus-visible {
+    outline: 2px solid var(--tblr-focus-border-color);
+    outline-offset: -2px;
   }
   :is(tr, td) {
     padding: 0;

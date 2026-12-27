@@ -1,13 +1,15 @@
 """Whoever uses the keyboard sees where they are."""
 
 import pytest
+from states import STATES
 
-CONTROLS = "a:not(.skip-link), button, input, select, textarea, summary, [tabindex='0']"
-# The first control of each kind, such as `button.btn.btn-ghost`
+CONTROLS = "a:not(.skip-link), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
+# The first control of each kind, such as `div.btn-list > button.btn.btn-ghost`
 KINDS = """(controls) => {
     const kinds = new Map();
+    const name = (element) => [element.localName, element.type, ...element.classList].filter(Boolean).join('.');
     for (const control of controls) {
-        const kind = [control.localName, control.type, ...control.classList].filter(Boolean).join('.');
+        const kind = `${name(control.parentElement)} > ${name(control)}`;
         const { width, height } = control.getBoundingClientRect();
         if (control.checkVisibility({ visibilityProperty: true }) && !control.disabled && width > 1 && height > 1) {
             if (!kinds.has(kind)) kinds.set(kind, controls.indexOf(control));
@@ -22,25 +24,22 @@ PLACE = """(control) => {
 }"""
 
 
-def open_import(page) -> None:
-    page.click("[data-bs-target='#modal-import']")
-    page.wait_for_selector("#modal-import.show")
-
-
-@pytest.mark.parametrize(
-    "path", ["login", "book/list", "tag/list", "book/edit?pk=1", "sample/edit?pk=1", "book/detail?pk=1"]
-)
-def test_the_focus_of_every_control_can_be_seen(goto, server, path):
+@pytest.mark.parametrize("forced_colours", ["none", "active"])
+@pytest.mark.parametrize("state", ["login", "list", "import", "edit", "sample-edit", "sample-text", "detail"])
+def test_the_focus_of_every_control_can_be_seen(goto, server, state, forced_colours):
     page = goto()
-    if path == "login":
+    page.emulate_media(forced_colors=forced_colours)
+    if forced_colours == "active" and not page.evaluate("matchMedia('(forced-colors: active)').matches"):
+        pytest.skip("This browser has no forced colours")
+    if state == "login":
         page.context.clear_cookies()
-    page = goto(path)
+    page = goto(STATES[state].path)
     # The editors add their controls late.
     page.wait_for_load_state("networkidle")
-    scope = "body"
-    if path == "tag/list":
-        open_import(page)
-        scope = "#modal-import"
+    if act := STATES[state].act:
+        act(page)
+        page.wait_for_timeout(300)
+    scope = "#modal-import" if state == "import" else "body"
     page.add_style_tag(content="* { caret-color: transparent !important; transition: none !important; }")
     controls = page.locator(scope).locator(CONTROLS)
     kinds = controls.evaluate_all(KINDS)

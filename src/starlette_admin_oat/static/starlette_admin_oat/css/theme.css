@@ -185,10 +185,23 @@
     }
   }
 
-  /* Forced colours leave out the background of the current entry. */
+  /* Forced colours leave out backgrounds: what is current, the arrow of a group and the focus of a field. */
   @media (forced-colors: active) {
     #sidebar a[aria-current="page"] {
       border-inline-start: 0.25rem solid Highlight;
+    }
+    :is(.nav-tabs .nav-link.active, .page-item.active > .page-link) {
+      color: HighlightText;
+      background-color: Highlight;
+      outline-color: Highlight;
+      forced-color-adjust: none;
+    }
+    #sidebar summary::after {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+    .login input:focus {
+      outline: 2px solid;
     }
   }
 
@@ -274,6 +287,11 @@
   }
   .flex-column.gap-3 > .row {
     row-gap: var(--space-4);
+  }
+  /* An inline link has no box to draw the focus around when a block is in it. */
+  a:has(> img.d-block) {
+    display: block;
+    inline-size: fit-content;
   }
   /* Links in a table look like text until the pointer is on them. */
   td a:not(.btn, .dropdown-item, .badge) {
