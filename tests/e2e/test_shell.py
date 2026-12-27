@@ -294,7 +294,17 @@ def test_the_page_behind_the_drawer_is_out_of_reach(goto):
     expect(content).to_be_focused()
 
 
-@pytest.mark.parametrize("way", ["a click on a link", "a click beside it", "a wider window", "a page from the history"])
+@pytest.mark.parametrize(
+    "way",
+    [
+        "the button",
+        "a click on a link",
+        "a click beside it",
+        "the focus elsewhere",
+        "a wider window",
+        "a page from the history",
+    ],
+)
 def test_the_drawer_does_not_stay_open(goto, way):
     page = goto()
     page.set_viewport_size({"width": 390, "height": 800})
@@ -302,7 +312,11 @@ def test_the_drawer_does_not_stay_open(goto, way):
     link = page.locator("#sidebar a", has_text="Books")
     page.get_by_role("button", name="Toggle navigation").click()
     expect(link).to_be_in_viewport()
-    if way == "a click on a link":
+    if way == "the button":
+        page.get_by_role("button", name="Toggle navigation").press("Enter")
+    elif way == "the focus elsewhere":
+        page.locator(".skip-link").focus()
+    elif way == "a click on a link":
         # As with a link to a file: the page stays.
         page.evaluate("addEventListener('click', (event) => event.preventDefault())")
         link.click()
