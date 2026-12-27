@@ -78,6 +78,12 @@ def test_text_on_a_grey_base(unreadable):
     assert unreadable(sheets([None, *GREYS]), f"{TEXTS}, {MARKS}") == []
 
 
+def test_links_with_a_primary_that_is_set_by_itself(unreadable):
+    # Dark enough for white text, and so too dark for a link on a dark card
+    tokens = {"dark": {"primary": "#2563eb", "primary-foreground": "#ffffff"}}
+    assert unreadable([("#2563eb", OatTheme(tokens=tokens).config.css)], "main a") == []
+
+
 def test_text_on_a_coloured_base(unreadable):
     assert unreadable(sheets(sorted(PALETTES.keys() - GREYS)), TEXTS) == []
 
