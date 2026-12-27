@@ -52,6 +52,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   `text-bg-warning` too. The text of `text-bg-primary` can be read with every accent
 - On paper, the text in TinyMCE is dark also when the page is
 - A text in the block `sidebar_footer` has the size and the edge of the menu
+- On a phone a screen reader no longer goes on into the page behind the open menu
 
 ## 0.1.1 (2026-12-26)
 

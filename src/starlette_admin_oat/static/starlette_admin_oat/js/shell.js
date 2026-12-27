@@ -11,6 +11,7 @@
     const show = (open) => {
       layout.toggleAttribute('data-sidebar-open', open === narrow.matches);
       toggle.setAttribute('aria-expanded', open);
+      document.getElementById('content').inert = narrow.matches && open;
     };
     const reset = () => show(!narrow.matches && root.dataset.sidebar !== 'closed');
     const closeDrawer = (returnFocus = true) => {

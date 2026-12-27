@@ -279,7 +279,22 @@ def test_the_drawer_closes_when_the_focus_leaves_it(goto):
     expect(page.locator("#sidebar :focus")).to_have_count(0)
 
 
-@pytest.mark.parametrize("way", ["a click on a link", "a wider window", "a page from the history"])
+def test_the_page_behind_the_drawer_is_out_of_reach(goto):
+    """For a screen reader too, which reads without the focus."""
+    page = goto("book/list")
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.reload()
+    content = page.locator("#content")
+    page.get_by_role("button", name="Toggle navigation").click()
+    expect(page.locator("#sidebar :focus")).to_have_count(1)
+    content.focus()
+    expect(content).not_to_be_focused()
+    page.keyboard.press("Escape")
+    content.focus()
+    expect(content).to_be_focused()
+
+
+@pytest.mark.parametrize("way", ["a click on a link", "a click beside it", "a wider window", "a page from the history"])
 def test_the_drawer_does_not_stay_open(goto, way):
     page = goto()
     page.set_viewport_size({"width": 390, "height": 800})
@@ -291,6 +306,8 @@ def test_the_drawer_does_not_stay_open(goto, way):
         # As with a link to a file: the page stays.
         page.evaluate("addEventListener('click', (event) => event.preventDefault())")
         link.click()
+    elif way == "a click beside it":
+        page.mouse.click(380, 400)
     elif way == "a wider window":
         page.set_viewport_size({"width": 1280, "height": 800})
         # The page learns of its width with the next picture.
@@ -300,6 +317,8 @@ def test_the_drawer_does_not_stay_open(goto, way):
         page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")
     expect(link).not_to_be_in_viewport()
     expect(page.get_by_role("button", name="Toggle navigation")).to_have_attribute("aria-expanded", "false")
+    page.locator("#content").focus()
+    expect(page.locator("#content")).to_be_focused()
 
 
 def test_the_keyboard_can_skip_the_navigation(goto):
