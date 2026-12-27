@@ -23,12 +23,13 @@ MISPLACED = """() => {
     });
     const buttons = [...document.querySelectorAll('.btn, .page-link')].filter((button) => button.checkVisibility());
     const tooNarrow = buttons.filter((button) => button.scrollWidth > button.clientWidth + 1);
+    // The lines of neighbours in a group lie on each other.
     const covered = buttons.filter((button, index) => {
         const one = button.getBoundingClientRect();
         return buttons.slice(index + 1).some((next) => {
             const other = next.getBoundingClientRect();
-            return Math.min(one.right, other.right) - Math.max(one.left, other.left) > 1
-                && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 1;
+            return Math.min(one.right, other.right) - Math.max(one.left, other.left) > 2
+                && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 2;
         });
     });
     return [...outside, ...tooNarrow, ...covered]
