@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| starlette-admin | 1.0.5 or newer |
+| starlette-admin | 1.0.5 or newer, below 2 |
 | Python | 3.11, 3.12, 3.13, 3.14, 3.15 |
 
 starlette-admin is the only dependency. The package is pure Python and is tested on Linux.

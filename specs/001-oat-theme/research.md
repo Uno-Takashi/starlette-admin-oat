@@ -45,9 +45,10 @@ core's scripts and widgets.
 
 ## R6. Versions
 
-**Decision**: starlette-admin from 1.0.5 without an upper limit; every Python that it supports.
+**Decision**: starlette-admin from 1.0.5, below 2; every Python that it supports.
 
-**Rationale**: an upper limit in a library keeps projects from updating. What could break is found by tests: blocks, icons,
+**Rationale**: the interface for themes belongs to starlette-admin 1, and a narrower limit would keep projects from
+updating. What could break is found by tests: blocks, icons,
 roles and class names of core are compared with ours. The theme was also tried with
 [starlette-admin#928](https://github.com/jowilf/starlette-admin/pull/928), the update of core to Tabler 1.7: all tests and
 states passed.

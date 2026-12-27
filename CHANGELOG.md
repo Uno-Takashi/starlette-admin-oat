@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 
 - The files of the theme are in a folder of their own, `static/starlette_admin_oat/`. A `css/theme.css` in the
   `static_dir` of an application does not replace the theme's any more
+- starlette-admin 2 is not accepted any more: the interface for themes belongs to version 1
 - An error about an option says which one it is, such as `tokens['light']['card']: 'blu' is not a CSS colour.`
 
 ### Removed

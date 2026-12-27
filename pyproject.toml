@@ -9,12 +9,12 @@ description = "A theme for starlette-admin built on Oat UI, light and dark"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Uno-Takashi" }]
-# No upper limits: they would keep projects from updating. `uv run nox -s lowest` tests the lower ones.
 requires-python = ">=3.11"
-dependencies = ["starlette-admin>=1.0.5"]
+# The interface for themes belongs to starlette-admin 1.
+dependencies = ["starlette-admin>=1.0.5,<2"]
 keywords = ["starlette-admin", "starlette", "fastapi", "admin", "theme", "oat", "dashboard"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Web Environment",
     "Framework :: AsyncIO",
     "Framework :: FastAPI",

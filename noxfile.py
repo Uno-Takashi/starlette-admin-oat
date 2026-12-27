@@ -13,6 +13,7 @@ nox.options.sessions = ["lint", "tests", "lowest", "package", "sdist"]
 PYTHON = ["3.11", "3.12", "3.13", "3.14", "3.15"]
 NEWEST = "3.14"
 WITHOUT_BROWSER = ["tests/unit", "tests/integration"]
+OPTIONS = {"ACCENT": "rose", "BASE": "stone"}
 
 
 def install(session: nox.Session, *groups: str, options: tuple[str, ...] = ()) -> None:
@@ -43,13 +44,25 @@ def lowest(session: nox.Session) -> None:
     session.run("pytest", *WITHOUT_BROWSER, *session.posargs)
 
 
+def run_browser(session: nox.Session, browser: str, *tests: str, **options: str) -> None:
+    install(session, "test", "e2e")
+    session.run("playwright", "install", *(["--with-deps"] if "CI" in os.environ else []), "--only-shell", browser)
+    # More than four Firefoxes at once time out.
+    arguments = ("-n", "4", "--dist", "load", *session.posargs)
+    session.run("pytest", *tests, *arguments, env={"E2E_BROWSER": browser, **options})
+
+
 @nox.session(python=NEWEST)
 @nox.parametrize("browser", ["chromium", "firefox", "webkit"])
 def e2e(session: nox.Session, browser: str) -> None:
     """The scripts of core and of the theme in the engines of Chrome, Firefox and Safari."""
-    install(session, "test", "e2e")
-    session.run("playwright", "install", *(["--with-deps"] if "CI" in os.environ else []), "--only-shell", browser)
-    session.run("pytest", "tests/e2e", "-n", "4", "--dist", "load", *session.posargs, env={"E2E_BROWSER": browser})
+    run_browser(session, browser, "tests/e2e")
+
+
+@nox.session(python=NEWEST)
+def options(session: nox.Session) -> None:
+    """Every state of the pages with other colours than the default ones."""
+    run_browser(session, "chromium", "tests/e2e/test_states.py", **OPTIONS)
 
 
 @nox.session(python=NEWEST)

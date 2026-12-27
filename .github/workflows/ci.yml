@@ -8,15 +8,20 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A run on `main` publishes the preview, so it is not stopped halfway.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
+
+env:
+  UV_PYTHON_PREFERENCE: only-managed
 
 jobs:
   lint:
     name: Lint and built assets
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -39,6 +44,7 @@ jobs:
   secrets:
     name: Secrets
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       # Dependabot does not see this version.
       GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
@@ -55,6 +61,7 @@ jobs:
   tests:
     name: Python ${{ matrix.python }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +75,6 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen
       - env:
-          UV_PYTHON_PREFERENCE: only-managed
           PYTHON: ${{ matrix.python }}
         run: uv run nox -s "tests-$PYTHON"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -82,12 +88,15 @@ jobs:
   environments:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: Lowest versions, session: lowest }
           - { name: The wheel alone, session: package }
+          - { name: The source archive, session: sdist }
+          - { name: All states with other options, session: options }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -97,7 +106,6 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen
       - env:
-          UV_PYTHON_PREFERENCE: only-managed
           SESSION: ${{ matrix.session }}
         run: uv run nox -s "$SESSION"
 
@@ -105,6 +113,7 @@ jobs:
     name: Coverage
     needs: tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -123,10 +132,12 @@ jobs:
           name: coverage
           path: build/coverage
           if-no-files-found: error
+          retention-days: 7
 
   preview:
     name: Static preview
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -141,10 +152,12 @@ jobs:
           name: preview
           path: build/preview
           if-no-files-found: error
+          retention-days: 7
 
   browser:
     name: Browser, ${{ matrix.browser }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -158,15 +171,15 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen
       - env:
-          UV_PYTHON_PREFERENCE: only-managed
           BROWSER: ${{ matrix.browser }}
         run: uv run nox -s "e2e(browser='$BROWSER')"
 
   publish:
     name: Publish the preview and the coverage
-    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: github.ref == 'refs/heads/main'
     needs: [lint, secrets, tests, environments, coverage, preview, browser]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
