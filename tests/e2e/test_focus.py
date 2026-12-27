@@ -3,10 +3,7 @@
 import pytest
 from states import STATES
 
-# Core's viewer for JSON hides the focus of `.json-toggle`.
-CONTROLS = (
-    "a:not(.skip-link, .json-toggle), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
-)
+CONTROLS = "a:not(.skip-link), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
 # The first control of each kind, such as `div.btn-list > button.btn.btn-ghost`
 KINDS = """(controls) => {
     const kinds = new Map();

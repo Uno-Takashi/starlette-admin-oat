@@ -108,6 +108,12 @@ def test_a_field_for_several_values_says_what_it_is_for(goto, contrast, scheme):
     assert contrast(field, "::placeholder") >= 4.5
 
 
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_arrows_of_a_json_value_can_be_seen(goto, contrast, scheme):
+    arrow = goto("sample/list", scheme).locator(".json-toggle").first
+    assert contrast(arrow, "::before") >= 4.5
+
+
 def test_a_boolean_in_the_json_editor(goto):
     page = goto("sample/edit?pk=1")
     page.get_by_role("tab", name="Text and data").click()

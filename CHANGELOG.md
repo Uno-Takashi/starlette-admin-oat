@@ -58,6 +58,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - A link in a list shows the keyboard focus
 - In the contrast themes of a system, checkboxes, radio buttons and switches of an own page and the checkboxes in the
   JSON editor show whether they are on
+- The arrows that fold a JSON value in a list or on a detail page can be seen in the light scheme too, and show the
+  keyboard focus
 
 ## 0.1.1 (2026-12-26)
 
