@@ -264,6 +264,21 @@ def test_the_drawer_takes_the_focus(goto):
     expect(page.locator("#sidebar :focus")).to_be_in_viewport()
 
 
+def test_the_drawer_closes_when_the_focus_leaves_it(goto):
+    page = goto()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.reload()
+    toggle = page.get_by_role("button", name="Toggle navigation")
+    toggle.click()
+    page.locator("#sidebar a").last.focus()
+    # The first one may leave the page.
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    expect(page.locator("#sidebar a", has_text="Books")).not_to_be_in_viewport()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#sidebar :focus")).to_have_count(0)
+
+
 @pytest.mark.parametrize("way", ["a click on a link", "a wider window", "a page from the history"])
 def test_the_drawer_does_not_stay_open(goto, way):
     page = goto()

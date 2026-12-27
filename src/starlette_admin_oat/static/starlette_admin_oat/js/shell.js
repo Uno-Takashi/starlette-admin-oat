@@ -13,10 +13,10 @@
       toggle.setAttribute('aria-expanded', open);
     };
     const reset = () => show(!narrow.matches && root.dataset.sidebar !== 'closed');
-    const closeDrawer = () => {
+    const closeDrawer = (returnFocus = true) => {
       if (!narrow.matches || !isOpen()) return;
       show(false);
-      toggle.focus();
+      if (returnFocus) toggle.focus();
     };
 
     reset();
@@ -42,6 +42,10 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeDrawer();
+    });
+    // Tab goes on after the last entry. What has the focus must not be behind the drawer.
+    document.addEventListener('focusin', ({ target }) => {
+      if (!target.closest('#sidebar, [data-sidebar-toggle]')) closeDrawer(false);
     });
   };
 
