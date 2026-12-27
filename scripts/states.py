@@ -100,6 +100,8 @@ def filtered(page: Page) -> None:
     page.fill(".filter-row-value", "1")
     page.click("#filter-form [type=submit]")
     page.wait_for_selector("#active-filters")
+    # A tooltip opens once the scripts have run.
+    page.wait_for_load_state()
     page.hover("#active-filters [data-bs-toggle=tooltip]")
     page.wait_for_selector(".tooltip.show")
 
