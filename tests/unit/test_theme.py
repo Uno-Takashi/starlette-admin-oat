@@ -136,10 +136,11 @@ def test_single_tokens_win():
 
 
 def test_stylesheet():
-    css = render_css(build_theme(tokens={"light": {"primary": "#111111"}, "dark": {"primary": "#eeeeee"}}, radius="0"))
+    tokens = {"light": {"primary": "#111111", "card": "#fff"}, "dark": {"primary": "#eeeeee"}}
+    css = render_css(build_theme(tokens=tokens, radius="0"))
     assert css == (
         ":root{--radius-small:calc(0px / 2);--radius-medium:0px;--radius-large:calc(0px * 1.5);}"
-        ":root:not(.dark){--primary:#111111;}:root.dark{--primary:#eeeeee;}"
+        ":root:not(.dark){--primary:#111111;--card:#fff;}:root.dark{--primary:#eeeeee;}"
     )
 
 
