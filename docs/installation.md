@@ -26,8 +26,9 @@ admin = Admin(engine, theme=OatTheme())
 ```
 
 The theme serves its files from the address of the admin, together with those of starlette-admin. They are in a folder
-of their own, `starlette_admin_oat/`, so a `css/theme.css` in the `static_dir` of an application does not replace one.
-The version of the package is part of their addresses, so browsers load them again after an update.
+of their own, `starlette_admin_oat/`. A file with the same path in the `static_dir` of an application, such as
+`starlette_admin_oat/css/theme.css`, replaces the one of the theme. The version of the package is part of their
+addresses, so browsers load them again after an update.
 
 For other languages than English, install starlette-admin with its extra `i18n`, as without the theme:
 

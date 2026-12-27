@@ -1,6 +1,7 @@
 """Every kind of page, as the browser gets it."""
 
 import re
+from pathlib import Path
 
 import pytest
 from starlette.applications import Starlette
@@ -63,6 +64,16 @@ def test_a_file_of_the_application_does_not_replace_one_of_the_theme(tmp_path):
     files = re.findall(r'(?:href|src)="http://testserver(/admin/static/[^"]+)"', client.get("/admin/").text)
     assert files
     assert not [file for file in files if client.get(file).text == "of the application"]
+
+
+def test_a_file_of_the_application_at_the_path_of_the_theme_replaces_it(tmp_path):
+    path = "starlette_admin_oat/css/theme.css"
+    assert f"`{path}`" in (Path(__file__).parents[2] / "docs/installation.md").read_text(encoding="utf-8")
+    (tmp_path / path).parent.mkdir(parents=True)
+    (tmp_path / path).write_text("of the application")
+    app = Starlette()
+    BaseAdmin(theme=OatTheme(), static_dir=str(tmp_path), secret_key="secret").mount_to(app)
+    assert TestClient(app).get(f"/admin/static/{path}").text == "of the application"
 
 
 def test_a_page_that_does_not_exist(client):

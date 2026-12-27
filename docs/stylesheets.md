@@ -18,7 +18,7 @@ have a style. A test finds new ones.
 | `vendor/oat.min.css` | Oat, unchanged | `theme`, `base`, `components`, `animations`, `utilities` |
 | `tokens.css` | Oat's tokens under the names of Tabler | `theme`, `base` |
 | `tabler-compat.css` | The class names of Tabler and Bootstrap that starlette-admin uses | `compat`, `compat-utilities` |
-| `colors.css` | The names of colours and buttons that the documentation of starlette-admin offers for widgets and actions | `compat`, `compat-utilities` |
+| `colors.css` | More names of colours: those that starlette-admin offers for widgets and actions, and badges for own pages | `compat`, `compat-utilities` |
 | `theme.css` | The shell and the login page | `admin` |
 | `lucide.css` | The icons | `base` |
 | `widgets-compat.css` | Select2, flatpickr, the JSON viewer and editor, ApexCharts, TinyMCE | none |
