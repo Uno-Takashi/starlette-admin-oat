@@ -214,9 +214,15 @@
     font-weight: inherit;
     color: var(--tblr-info);
   }
-  :is(.json-placeholder, .json-toggle::before),
+  .json-placeholder,
+  .json-toggle::before,
   .json-toggle:hover::before {
     color: var(--tblr-secondary-color);
+  }
+  /* A link without a key has no width, so the arrow has the ring. */
+  .json-toggle:focus-visible::before {
+    outline: 2px solid var(--tblr-focus-border-color);
+    outline-offset: 1px;
   }
 }
 

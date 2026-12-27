@@ -35,7 +35,7 @@ OTHER_BADGES = [
     "yellow",
     "lime",
 ]
-OTHER_BADGES += ["green", "teal", "cyan"]
+OTHER_BADGES += ["green", "teal", "cyan", "black"]
 BADGES += [*(f"bg-{name}" for name in OTHER_BADGES), "bg-secondary-lt"]
 BADGES += ["text-bg-secondary", "text-bg-light", "text-bg-dark"]
 MEANINGS = [f"{kind}-{name}" for kind in ("bg", "text-bg") for name in ("success", "info", "warning", "danger")]
@@ -45,10 +45,12 @@ SAMPLE = f"""<div class="card"><div class="card-body">
     <p>{"".join(f'<button class="btn {name}">Button</button> ' for name in ACCENTED + OTHERS)}</p>
     <p><a href="#sample">Link</a> <span class="badge">Text</span></p>
     <p>{"".join(f'<span class="{names}">Text</span> ' for names in MARKUP)}</p>
-    <style>.own {{ background: #900; }}</style>
-    <p><span class="badge text-white own">Text</span></p>
+    <style>.own, .bg-brand {{ background: #900; }}</style>
+    <p><span class="badge text-white own">Text</span> <span class="badge text-white bg-brand">Text</span></p>
     <p><span class="badge text-white" style="background: #900">Text</span></p>
     <p class="bg-danger text-white">Text</p>
+    <p>{"".join(f'<button class="btn {name}">Button</button> ' for name in MEANINGS)}</p>
+    <table class="table"><thead><tr>{"".join(f'<th class="{name}">Text</th>' for name in MEANINGS)}</tr></thead></table>
     <p class="text-primary">Text</p><p class="text-muted">Text</p>
     <table class="table table-hover"><tbody><tr>
         <td><a href="#sample">Link</a></td><td class="text-muted">Text</td><td><button class="btn">Button</button></td>
