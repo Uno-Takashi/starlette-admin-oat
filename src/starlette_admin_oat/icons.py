@@ -33,9 +33,6 @@ LUCIDE = {
     "nav.language": "languages",
     "nav.world": "globe",
     "nav.user": "user",
-    # Of starlette-admin after 1.0.5
-    "nav.sidebar_toggle": "chevrons-left",
-    "nav.item_fallback": "circle-dot",
     "flash.success": "circle-check",
     "flash.warning": "triangle-alert",
     "flash.error": "circle-alert",

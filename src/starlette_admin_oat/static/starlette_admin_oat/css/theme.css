@@ -1,5 +1,4 @@
-/* What belongs to Oat: the shell, the login page, and where Oat's rules for plain elements meet core's markup. The
-   shell comes from django-oat-admin. */
+/* What belongs to Oat: the shell, the login page, and where Oat's rules for plain elements meet core's markup. */
 @layer admin {
   /* So that a field with an error, which the browser scrolls to, is not behind the top bar */
   html {
