@@ -20,8 +20,14 @@ def page(watched, preview):
     return watched
 
 
-def test_pages_and_language(page):
+def open_books(page):
     page.locator("#sidebar").get_by_role("link", name="Books").click()
+    # A menu opens once the scripts have run.
+    page.wait_for_url("**/book/list/index.html")
+
+
+def test_pages_and_language(page):
+    open_books(page)
     expect(page.locator("tbody tr")).to_have_count(10)
     page.get_by_role("button", name="Change language").click()
     page.get_by_role("link", name="Deutsch").click()
@@ -40,7 +46,7 @@ def test_the_language_of_the_browser(watched, preview, languages, folder):
 
 
 def test_relations_and_editors_answer(page):
-    page.locator("#sidebar").get_by_role("link", name="Books").click()
+    open_books(page)
     page.click("tbody tr:nth-child(2) td[data-sa-field=title] .inline-edit-value")
     expect(page.locator(".inline-edit-popover input")).to_have_value("Kokoro")
     page.click(".inline-edit-save")
@@ -52,7 +58,7 @@ def test_relations_and_editors_answer(page):
 
 
 def test_what_needs_a_server(page):
-    page.locator("#sidebar").get_by_role("link", name="Books").click()
+    open_books(page)
     status = page.locator(".preview-bar [role=status]")
     row = page.locator("tbody tr").last
     row.locator("[data-bs-toggle=dropdown]").click()
