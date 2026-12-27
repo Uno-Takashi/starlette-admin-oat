@@ -151,7 +151,14 @@ def test_the_top_bar_stays_when_the_page_scrolls(goto):
     [
         (
             "book/list",
-            ["[data-sidebar-toggle]", "#sidebar a", "tbody input", "tbody [data-bs-toggle=dropdown]", ".page-link"],
+            [
+                "[data-sidebar-toggle]",
+                ".brand",
+                "#sidebar a",
+                "tbody input",
+                "tbody [data-bs-toggle=dropdown]",
+                ".page-link",
+            ],
         ),
         ("book/create", ["#title", "#in_stock", ".select2-selection", ".btn-primary"]),
     ],

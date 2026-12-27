@@ -42,6 +42,8 @@ def test_every_named_colour_can_be_read(goto, contrast, scheme):
         assert contrast(text) >= 4.5, name
         # The primary colour can be the one of the text.
         assert name == "primary" or text.evaluate(look) != plain, name
+    kinds = [page.locator(f"p.text-{name}").evaluate(look) for name in ("success", "info", "warning", "danger")]
+    assert len({*kinds}) == len(kinds)
     plain = page.locator("button.btn").first.evaluate(look)
     for name in BUTTONS.split():
         button = page.locator(f"button.btn-{name}")
