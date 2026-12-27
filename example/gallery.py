@@ -50,7 +50,8 @@ from starlette_admin.widgets import (
 )
 
 PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-FILES = Path(tempfile.mkdtemp(prefix="starlette-admin-oat-"))
+_temporary = tempfile.TemporaryDirectory(prefix="starlette-admin-oat-", ignore_cleanup_errors=True)
+FILES = Path(_temporary.name)
 STORAGE = LocalStorage(FILES, name="gallery", public=True)
 
 
