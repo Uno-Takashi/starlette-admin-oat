@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@knadh/oat": "1.1.1",
-    "lucide-static": "1.96.0",
+    "lucide-static": "1.98.0",
     "tailwindcss": "4.3.5"
   }
 }
